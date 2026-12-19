@@ -47,6 +47,12 @@ export const attachmentSchema = z.object({
 })
 export type Attachment = z.infer<typeof attachmentSchema>
 
+/** Pièce jointe facultative. Un formulaire la retire avec `null` ; elle est enregistrée absente. */
+const optionalAttachment = attachmentSchema
+  .nullable()
+  .transform((file) => file ?? undefined)
+  .optional()
+
 export const baseEntitySchema = z.object({
   id: z.string().min(1),
   userId: z.string().min(1),
@@ -247,7 +253,7 @@ export const leaseInputSchema = z
       .min(1, { error: "Entre 1 et 31" })
       .max(31, { error: "Entre 1 et 31" }),
     paymentFrequency: z.enum(PAYMENT_FREQUENCIES),
-    contractFile: attachmentSchema.optional(),
+    contractFile: optionalAttachment,
     notes: text(2000).default(""),
     rentRevisions: z.array(rentRevisionSchema).default([]),
   })
@@ -348,7 +354,7 @@ export const utilityBillInputSchema = z
     paidDate: optionalIsoDate,
     paidBy: z.enum(BILL_PAYERS),
     note: text(1000).default(""),
-    file: attachmentSchema.optional(),
+    file: optionalAttachment,
     distribution: distributionSchema.nullable().optional(),
   })
   .refine((bill) => bill.periodEnd >= bill.periodStart, {

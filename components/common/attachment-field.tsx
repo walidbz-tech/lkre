@@ -130,8 +130,9 @@ export function AttachmentField({
   onChange,
   id,
 }: {
-  value: Attachment | undefined
-  onChange(value: Attachment | undefined): void
+  value: Attachment | null | undefined
+  /** `null` = fichier retiré (react-hook-form remplace `undefined` par la valeur initiale). */
+  onChange(value: Attachment | null): void
   id?: string
 }) {
   const inputRef = useRef<HTMLInputElement>(null)
@@ -139,7 +140,7 @@ export function AttachmentField({
   const inputId = id ?? generatedId
   const [loading, setLoading] = useState(false)
 
-  if (value) return <AttachmentChip attachment={value} onRemove={() => onChange(undefined)} />
+  if (value) return <AttachmentChip attachment={value} onRemove={() => onChange(null)} />
 
   return (
     <div>
