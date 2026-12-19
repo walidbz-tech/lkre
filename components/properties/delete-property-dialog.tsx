@@ -29,6 +29,9 @@ export function DeletePropertyDialog({
   const payments = data.payments.filter((payment) => payment.propertyId === property.id).length
   const bills = data.utilityBills.filter((bill) => bill.propertyId === property.id).length
   const readings = data.meterReadings.filter((reading) => reading.propertyId === property.id).length
+  const distributed = [...data.payments, ...data.utilityBills].some(
+    (item) => item.propertyId === property.id && item.distribution
+  )
   const linked = [
     leases && `${leases} contrat${leases > 1 ? "s" : ""}`,
     payments && `${payments} paiement${payments > 1 ? "s" : ""}`,
@@ -46,7 +49,7 @@ export function DeletePropertyDialog({
         active
           ? "Ce bien a un contrat actif. Terminez ou supprimez d'abord le contrat pour pouvoir supprimer le bien."
           : linked.length > 0
-            ? `Seront également supprimés : ${linked.join(", ")}. Cette action est définitive.`
+            ? `Seront également supprimés : ${linked.join(", ")}.${distributed ? " Les parts réparties entre les membres de la famille seront aussi retirées de leurs cumuls." : ""} Cette action est définitive.`
             : "Cette action est définitive."
       }
       onConfirm={async () => {

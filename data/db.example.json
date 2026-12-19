@@ -1,5 +1,35 @@
 {
   "referenceDate": "2026-09-15",
+  "families": [
+    {
+      "id": "f-benali",
+      "userId": "demo",
+      "createdAt": "2026-03-01T09:00:00.000Z",
+      "updatedAt": "2026-03-01T09:00:00.000Z",
+      "name": "Famille Benali",
+      "members": [
+        {
+          "id": "m-karim",
+          "firstName": "Karim",
+          "lastName": "Benali",
+          "gender": "homme"
+        },
+        {
+          "id": "m-nadia",
+          "firstName": "Nadia",
+          "lastName": "Benali",
+          "gender": "femme"
+        },
+        {
+          "id": "m-yanis",
+          "firstName": "Yanis",
+          "lastName": "Benali",
+          "gender": "homme"
+        }
+      ],
+      "notes": ""
+    }
+  ],
   "properties": [
     {
       "id": "p-canal",
@@ -21,7 +51,22 @@
       "defaultRent": 1180,
       "defaultCharges": 90,
       "purchasePrice": 385000,
-      "notes": "Cave n° 12. Digicode transmis au locataire."
+      "notes": "Cave n° 12. Digicode transmis au locataire.",
+      "familyId": "f-benali",
+      "shares": [
+        {
+          "memberId": "m-karim",
+          "share": "1/2"
+        },
+        {
+          "memberId": "m-nadia",
+          "share": "1/4"
+        },
+        {
+          "memberId": "m-yanis",
+          "share": "1/4"
+        }
+      ]
     },
     {
       "id": "p-lyon",

@@ -86,7 +86,7 @@ export function SettingsPage() {
         const ops = syncAllDuesOps(prepared, today)
         if (ops.length) await batch.mutateAsync(ops)
         toast.success("Données de démonstration chargées", {
-          description: "2 biens, 2 locataires et 1 contrat avec son historique.",
+          description: "2 biens, 1 famille, 2 locataires et 1 contrat avec son historique.",
         })
       } else if (pending.kind === "import") {
         await replaceAll.mutateAsync(pending.data)
@@ -171,8 +171,8 @@ export function SettingsPage() {
 
         <SectionCard title="Données de démonstration">
           <p className="mb-4 text-sm text-muted-foreground">
-            Chargez un exemple réaliste pour découvrir l&apos;application : 2 biens, 2 locataires, 1 contrat avec
-            paiements, factures et relevés. Vos données actuelles seront remplacées.
+            Chargez un exemple réaliste pour découvrir l&apos;application : 2 biens, 1 famille, 2 locataires, 1 contrat
+            avec paiements, factures et relevés. Vos données actuelles seront remplacées.
           </p>
           <Button variant="outline" onClick={() => setPending({ kind: "demo" })}>
             <SparklesIcon /> Charger des données de démo
@@ -181,7 +181,8 @@ export function SettingsPage() {
 
         <SectionCard title="Réinitialiser">
           <p className="mb-4 text-sm text-muted-foreground">
-            Supprime tous vos biens, locataires, contrats, paiements, factures et relevés. Votre compte est conservé.
+            Supprime tous vos biens, familles, locataires, contrats, paiements, factures et relevés. Votre compte est
+            conservé.
           </p>
           <Button variant="destructive" onClick={() => setPending({ kind: "clear" })} disabled={total === 0}>
             <EraserIcon /> Effacer toutes mes données

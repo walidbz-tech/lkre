@@ -27,6 +27,7 @@ import { RowActions } from "@/components/common/row-actions"
 import { SearchInput, Toolbar } from "@/components/common/search-input"
 import { FilterSelect } from "@/components/common/select-field"
 import { BillStatusBadge } from "@/components/common/status-badge"
+import { DistributionSummary } from "@/components/families/distribution-summary"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { useBatch } from "@/hooks/use-data"
@@ -34,6 +35,7 @@ import { useLookups } from "@/hooks/use-lookups"
 import { billAccountingDate, billUrgency, sumBills, type BillUrgency } from "@/lib/business/bills"
 import { getPeriodRange } from "@/lib/business/dashboard"
 import { inRange } from "@/lib/business/dates"
+import { saveBillOps } from "@/lib/data/operations"
 import { BILL_CATEGORY_SHORT, formatCurrency, formatDate } from "@/lib/format"
 import { columnHelper } from "@/lib/table"
 import type { UtilityBill } from "@/types"
@@ -125,10 +127,7 @@ export function BillsPage() {
 
   const markPaid = (bill: UtilityBill) =>
     runMutation(
-      () =>
-        batch.mutateAsync([
-          { op: "update", collection: "utilityBills", id: bill.id, patch: { status: "payée", paidDate: today } },
-        ]),
+      () => batch.mutateAsync(saveBillOps(data, { ...bill, status: "payée", paidDate: today }, bill.id)),
       "Facture marquée comme payée",
       `${bill.provider} · ${formatCurrency(bill.amount)}`
     )
@@ -163,9 +162,9 @@ export function BillsPage() {
           cell: (info) => (
             <div className="flex items-center gap-2.5">
               {info.row.original.bill.category === "energy" ? (
-                <ZapIcon aria-hidden className="size-4 text-primary" />
+                <ZapIcon aria-hidden className="size-4 shrink-0 text-primary" />
               ) : (
-                <DropletIcon aria-hidden className="size-4 text-primary" />
+                <DropletIcon aria-hidden className="size-4 shrink-0 text-primary" />
               )}
               <div>
                 <p className="font-medium">{info.getValue()}</p>
@@ -173,6 +172,7 @@ export function BillsPage() {
                   {info.row.original.category}
                   {info.row.original.bill.invoiceNumber ? ` · ${info.row.original.bill.invoiceNumber}` : ""}
                 </p>
+                <DistributionSummary distribution={info.row.original.bill.distribution} />
               </div>
             </div>
           ),
@@ -363,6 +363,7 @@ export function BillsPage() {
                   <span className="tabular font-medium">{formatCurrency(row.amount)}</span>
                 </div>
                 <p className="mt-1 text-xs text-muted-foreground">Échéance le {formatDate(row.dueDate)}</p>
+                <DistributionSummary distribution={row.bill.distribution} />
               </MobileCard>
             )}
           />

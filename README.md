@@ -1,12 +1,13 @@
 # LKRE — Gestion locative
 
-Application web de gestion de biens locatifs pour propriétaires particuliers : biens, locataires, contrats, échéances de loyer, paiements (y compris par tranches), quittances imprimables, factures d'énergie et d'eau, relevés de compteurs et tableau de bord.
+Application web de gestion de biens locatifs pour propriétaires particuliers : biens, familles propriétaires, locataires, contrats, échéances de loyer, paiements (y compris par tranches), quittances imprimables, factures d'énergie et d'eau, relevés de compteurs et tableau de bord.
 
 **Démo en ligne :** https://walidbz-tech.github.io/lkre/ (mode démo, données stockées dans votre navigateur)
 
 ## Fonctionnalités
 
 - **Biens** : liste filtrable (type, statut loué/vacant), fiche détaillée (locataire actuel, historique des contrats, paiements, factures, relevés). Suppression bloquée si un contrat actif est lié.
+- **Familles** : membres et part de chacun dans chaque bien, en pourcentage ou en fraction. Loyers répartis selon les parts, charges non payées par le locataire partagées à égalité, cumul net par membre, par bien et par période.
 - **Locataires** : fiche avec contrats, historique des paiements et solde dû.
 - **Contrats** : formulaire en sections (bien, locataires, dates, conditions financières, fréquence et jour d'échéance, contrat en PDF/image, relevés d'entrée). Chevauchement de contrats interdit sur un même bien. Révision du loyer, fin de contrat avec relevés de sortie, régénération de l'échéancier.
 - **Loyers** : échéances générées automatiquement (mensuel, trimestriel, semestriel, annuel ; jour 31 → dernier jour du mois), paiements multiples par échéance, statuts payé / partiel / impayé / en retard, report d'un excédent sur les échéances suivantes, quittance ou reçu imprimable.
@@ -17,17 +18,17 @@ Application web de gestion de biens locatifs pour propriétaires particuliers : 
 
 ## Stack
 
-| Domaine | Outils |
-| --- | --- |
-| Framework | Next.js 16 (App Router, TypeScript strict), React 19 |
-| UI | shadcn/ui (Radix UI), Tailwind CSS v4, lucide-react |
-| Graphiques | Recharts via les composants `chart` de shadcn |
-| Formulaires | react-hook-form + zod (`@hookform/resolvers`) |
-| Tableaux | TanStack Table v9 (tri, recherche, pagination) |
-| Données client | TanStack Query |
-| Dates / toasts / thème | date-fns (locale `fr`), sonner, next-themes |
-| Auth (mode fichier) | bcryptjs, JWT signé par `jose` en cookie httpOnly |
-| Qualité | Vitest, ESLint, Prettier, `tsc --noEmit` |
+| Domaine                | Outils                                               |
+| ---------------------- | ---------------------------------------------------- |
+| Framework              | Next.js 16 (App Router, TypeScript strict), React 19 |
+| UI                     | shadcn/ui (Radix UI), Tailwind CSS v4, lucide-react  |
+| Graphiques             | Recharts via les composants `chart` de shadcn        |
+| Formulaires            | react-hook-form + zod (`@hookform/resolvers`)        |
+| Tableaux               | TanStack Table v9 (tri, recherche, pagination)       |
+| Données client         | TanStack Query                                       |
+| Dates / toasts / thème | date-fns (locale `fr`), sonner, next-themes          |
+| Auth (mode fichier)    | bcryptjs, JWT signé par `jose` en cookie httpOnly    |
+| Qualité                | Vitest, ESLint, Prettier, `tsc --noEmit`             |
 
 ## Lancement local
 
@@ -43,24 +44,24 @@ Créez un compte, puis dans **Paramètres** cliquez sur **Charger des données d
 
 ### Commandes utiles
 
-| Commande | Rôle |
-| --- | --- |
-| `npm run dev` | Développement, mode `file` (API + `data/db.json`) |
-| `npm run dev:local` | Développement en mode `local` (comme GitHub Pages) |
-| `npm run build` / `npm start` | Build et serveur de production (mode `file`) |
-| `npm run build:pages` | Export statique pour GitHub Pages dans `out/` |
-| `npm test` | Tests unitaires (Vitest) |
-| `npm run check` | Typecheck + lint + tests |
-| `npm run format` | Formatage Prettier |
+| Commande                      | Rôle                                               |
+| ----------------------------- | -------------------------------------------------- |
+| `npm run dev`                 | Développement, mode `file` (API + `data/db.json`)  |
+| `npm run dev:local`           | Développement en mode `local` (comme GitHub Pages) |
+| `npm run build` / `npm start` | Build et serveur de production (mode `file`)       |
+| `npm run build:pages`         | Export statique pour GitHub Pages dans `out/`      |
+| `npm test`                    | Tests unitaires (Vitest)                           |
+| `npm run check`               | Typecheck + lint + tests                           |
+| `npm run format`              | Formatage Prettier                                 |
 
 ### Variables d'environnement
 
-| Variable | Valeurs | Description |
-| --- | --- | --- |
-| `NEXT_PUBLIC_STORAGE_MODE` | `file` (défaut) \| `local` | Mode de stockage, fixé au build |
-| `AUTH_SECRET` | chaîne ≥ 32 caractères | Signature des sessions (mode `file`, obligatoire en production) |
-| `LKRE_DATA_DIR` | chemin | Dossier du fichier JSON (défaut `./data`) |
-| `GITHUB_PAGES` | `true` | Active l'export statique avec `basePath: /lkre` (utilisé par `build:pages`) |
+| Variable                   | Valeurs                    | Description                                                                 |
+| -------------------------- | -------------------------- | --------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_STORAGE_MODE` | `file` (défaut) \| `local` | Mode de stockage, fixé au build                                             |
+| `AUTH_SECRET`              | chaîne ≥ 32 caractères     | Signature des sessions (mode `file`, obligatoire en production)             |
+| `LKRE_DATA_DIR`            | chemin                     | Dossier du fichier JSON (défaut `./data`)                                   |
+| `GITHUB_PAGES`             | `true`                     | Active l'export statique avec `basePath: /lkre` (utilisé par `build:pages`) |
 
 Générer un secret : `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`
 

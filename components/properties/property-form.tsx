@@ -1,8 +1,8 @@
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
-import { useEffect } from "react"
-import { useForm } from "react-hook-form"
+import { useEffect, useState } from "react"
+import { useForm, useWatch } from "react-hook-form"
 import type { z } from "zod"
 
 import { FormField, FormSection } from "@/components/common/form-field"
@@ -12,13 +12,18 @@ import { DialogActions, ResponsiveDialog } from "@/components/common/responsive-
 import { SelectField } from "@/components/common/select-field"
 import { Spinner } from "@/components/common/spinner"
 import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
-import { useBatch } from "@/hooks/use-data"
+import { useBatch, useDb } from "@/hooks/use-data"
+import { undistributedCount } from "@/lib/business/families"
+import { savePropertyOps } from "@/lib/data/operations"
 import { capitalize } from "@/lib/format"
 import { PROPERTY_TYPES, propertyInputSchema, type PropertyInput } from "@/lib/schemas"
-import type { Property } from "@/types"
+import type { Family, Property } from "@/types"
+
+import { PropertyShares, sharesFor } from "./property-shares"
 
 type Values = z.output<typeof propertyInputSchema>
 
@@ -33,9 +38,11 @@ const EMPTY = {
   defaultCharges: 0,
   purchasePrice: undefined,
   notes: "",
+  familyId: "",
+  shares: [],
 } as unknown as PropertyInput
 
-function toValues(property: Property | null | undefined): PropertyInput {
+function toValues(property: Property | null | undefined, families: Family[]): PropertyInput {
   if (!property) return EMPTY
   return {
     name: property.name,
@@ -48,6 +55,11 @@ function toValues(property: Property | null | undefined): PropertyInput {
     defaultCharges: property.defaultCharges,
     purchasePrice: property.purchasePrice,
     notes: property.notes,
+    familyId: property.familyId ?? "",
+    shares: sharesFor(
+      families.find((family) => family.id === property.familyId),
+      property
+    ),
   }
 }
 
@@ -62,26 +74,31 @@ export function PropertyFormDialog({
   property?: Property | null
   onSaved?(id: string): void
 }) {
+  const { data } = useDb()
   const batch = useBatch()
+  const [withHistory, setWithHistory] = useState(false)
   const form = useForm<PropertyInput, unknown, Values>({
     resolver: zodResolver(propertyInputSchema),
-    defaultValues: toValues(property),
+    defaultValues: toValues(property, data.families),
     mode: "onTouched",
   })
 
   useEffect(() => {
-    if (open) form.reset(toValues(property))
-  }, [open, property, form])
+    if (open) form.reset(toValues(property, data.families))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, property?.id, form])
+
+  // La case « historique » repart décochée à chaque ouverture.
+  const [wasOpen, setWasOpen] = useState(open)
+  if (wasOpen !== open) {
+    setWasOpen(open)
+    setWithHistory(false)
+  }
 
   const onSubmit = form.handleSubmit(async (values) => {
     const id = property?.id ?? crypto.randomUUID()
     const ok = await runMutation(
-      () =>
-        batch.mutateAsync([
-          property
-            ? { op: "update", collection: "properties", id, patch: values }
-            : { op: "create", collection: "properties", id, data: values },
-        ]),
+      () => batch.mutateAsync(savePropertyOps(data, values, id, withHistory)),
       property ? "Bien modifié" : "Bien ajouté",
       values.name
     )
@@ -92,6 +109,14 @@ export function PropertyFormDialog({
   })
 
   const { control } = form
+  const familyId = useWatch({ control, name: "familyId" })
+  const history = property ? undistributedCount(data, property.id) : { payments: 0, bills: 0 }
+  const historyLabel = [
+    history.payments && `${history.payments} paiement${history.payments > 1 ? "s" : ""}`,
+    history.bills && `${history.bills} facture${history.bills > 1 ? "s" : ""}`,
+  ]
+    .filter(Boolean)
+    .join(" et ")
 
   return (
     <ResponsiveDialog
@@ -272,6 +297,33 @@ export function PropertyFormDialog({
             optional
             render={({ field, id }) => <Textarea {...field} id={id} rows={3} />}
           />
+        </FormSection>
+
+        <FormSection
+          title="Famille et parts"
+          description="Les loyers encaissés sont répartis selon ces parts ; les charges non payées par le locataire, à parts égales."
+        >
+          <PropertyShares
+            control={control}
+            families={data.families}
+            submitted={form.formState.isSubmitted}
+            onFamilyChange={(family) => form.setValue("shares", sharesFor(family, property))}
+          />
+          {property && (property.familyId ?? "") !== (familyId ?? "") && property.familyId ? (
+            <p className="text-sm text-muted-foreground">
+              Les montants déjà répartis restent acquis à la famille actuelle.
+            </p>
+          ) : null}
+          {familyId && historyLabel ? (
+            <label className="flex items-start gap-2 text-sm">
+              <Checkbox
+                checked={withHistory}
+                onCheckedChange={(value) => setWithHistory(value === true)}
+                className="mt-0.5"
+              />
+              <span>Répartir aussi l&apos;historique (non réparti : {historyLabel})</span>
+            </label>
+          ) : null}
         </FormSection>
 
         <DialogActions>

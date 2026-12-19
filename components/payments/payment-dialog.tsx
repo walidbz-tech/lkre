@@ -20,7 +20,7 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { useBatch, useDb, useToday } from "@/hooks/use-data"
 import { allocatePayment, enrichDues, type DueWithStatus } from "@/lib/business/payments"
-import { recordPaymentOps } from "@/lib/data/operations"
+import { recordPaymentOps, updatePaymentOps } from "@/lib/data/operations"
 import { formatCurrency, formatPeriod, METHOD_LABELS, roundMoney, tenantName } from "@/lib/format"
 import { PAYMENT_METHODS, paymentInputSchema } from "@/lib/schemas"
 import type { Payment } from "@/types"
@@ -109,7 +109,7 @@ export function PaymentDialog({
   const onSubmit = form.handleSubmit(async (values) => {
     if (payment) {
       const ok = await runMutation(
-        () => batch.mutateAsync([{ op: "update", collection: "payments", id: payment.id, patch: values }]),
+        () => batch.mutateAsync(updatePaymentOps(data, payment.id, values)),
         "Paiement modifié"
       )
       if (ok) onOpenChange(false)
