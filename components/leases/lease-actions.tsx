@@ -127,7 +127,7 @@ export function ReviseRentDialog({
       open={open}
       onOpenChange={onOpenChange}
       title="Réviser le loyer"
-      description={`Loyer actuel : ${formatCurrency(lease.rentAmount)} + ${formatCurrency(lease.chargesAmount)} de charges. Les échéances à partir de la date d'effet seront recalculées.`}
+      description={`Loyer actuel : ${formatCurrency(lease.rentAmount)} + ${formatCurrency(lease.chargesAmount)} de charges. Les échéances non soldées à partir de la date d'effet seront recalculées.`}
     >
       <ReviseRentForm lease={lease} onClose={() => onOpenChange(false)} />
     </ResponsiveDialog>

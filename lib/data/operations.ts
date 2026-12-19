@@ -1,12 +1,12 @@
-import { planDueSync } from "@/lib/business/dues"
+import { isSettled, planDueSync } from "@/lib/business/dues"
 import { computeLeaseStatus } from "@/lib/business/leases"
-import { allocatePayment, enrichDues } from "@/lib/business/payments"
+import { allocatePayment, enrichDues, paymentsByDue, sumAmounts } from "@/lib/business/payments"
 import { addMonthsISO } from "@/lib/business/dates"
 import { COLLECTIONS, emptyUserData, type CollectionName, type UserData } from "@/lib/schemas"
 import type { Lease, MeterReading, RentRevision } from "@/types"
 
 import { newId } from "./db-core"
-import type { BatchOp, NewEntity } from "./types"
+import { DataError, type BatchOp, type NewEntity } from "./types"
 
 /**
  * Constructeurs d'opérations métier. Fonctions pures : elles lisent un
@@ -27,11 +27,33 @@ type LeaseForSync = Pick<
   | "rentRevisions"
 >
 
-/** Synchronise les échéances d'un contrat avec son échéancier théorique. */
-export function syncLeaseDuesOps(data: UserData, lease: LeaseForSync, today: string): BatchOp[] {
+/** Total payé par échéance d'un contrat (échéances ayant au moins un paiement). */
+function paidByDue(data: UserData, leaseId: string): Map<string, number> {
+  const grouped = paymentsByDue(data.payments.filter((payment) => payment.leaseId === leaseId))
+  return new Map([...grouped].map(([dueId, payments]) => [dueId, sumAmounts(payments)]))
+}
+
+/** Le contrat a-t-il au moins une échéance soldée ? (verrouille la fréquence de paiement) */
+export function hasSettledDues(data: UserData, leaseId: string): boolean {
+  const paid = paidByDue(data, leaseId)
+  return data.rentDues.some((due) => due.leaseId === leaseId && isSettled(due.amountDue, paid.get(due.id)))
+}
+
+export const FREQUENCY_LOCKED_MESSAGE =
+  "Des échéances de ce contrat sont déjà soldées. Pour changer de fréquence, terminez-le puis créez un nouveau contrat."
+
+/**
+ * Synchronise les échéances d'un contrat avec son échéancier théorique.
+ * `previous` : contrat avant modification, s'il vient d'être modifié.
+ */
+export function syncLeaseDuesOps(
+  data: UserData,
+  lease: LeaseForSync,
+  today: string,
+  previous: LeaseForSync = lease
+): BatchOp[] {
   const existing = data.rentDues.filter((due) => due.leaseId === lease.id)
-  const paid = new Set(data.payments.filter((payment) => payment.leaseId === lease.id).map((p) => p.rentDueId))
-  const plan = planDueSync(lease, existing, paid, today)
+  const plan = planDueSync(lease, existing, paidByDue(data, lease.id), today, previous)
   return [
     ...plan.remove.map<BatchOp>((id) => ({ op: "remove", collection: "rentDues", id })),
     ...plan.update.map<BatchOp>(({ id, patch }) => ({ op: "update", collection: "rentDues", id, patch })),
@@ -98,10 +120,13 @@ export function updateLeaseOps(
   const current = data.leases.find((lease) => lease.id === leaseId)
   if (!current) return []
   const merged = { ...current, ...patch }
+  if (merged.paymentFrequency !== current.paymentFrequency && hasSettledDues(data, leaseId)) {
+    throw new DataError(FREQUENCY_LOCKED_MESSAGE, 409, "frequency_locked")
+  }
   const status = computeLeaseStatus(merged, today)
   return [
     { op: "update", collection: "leases", id: leaseId, patch: { ...patch, status } },
-    ...syncLeaseDuesOps(data, merged, today),
+    ...syncLeaseDuesOps(data, merged, today, current),
   ]
 }
 

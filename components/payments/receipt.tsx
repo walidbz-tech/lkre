@@ -10,8 +10,8 @@ import { PageSkeleton } from "@/components/common/page-skeleton"
 import { LogoMark } from "@/components/layout/logo"
 import { Button } from "@/components/ui/button"
 import { useLookups } from "@/hooks/use-lookups"
-import { FREQUENCY_MONTHS, rentAt } from "@/lib/business/leases"
-import { formatCurrency, formatDate, formatPeriod, METHOD_LABELS, roundMoney, tenantName } from "@/lib/format"
+import { dueBreakdown } from "@/lib/business/dues"
+import { formatCurrency, formatDate, formatPeriod, METHOD_LABELS, tenantName } from "@/lib/format"
 
 /** Quittance de loyer (échéance soldée) ou reçu de paiement partiel, imprimable. */
 export function Receipt() {
@@ -26,10 +26,7 @@ export function Receipt() {
     return <NotFoundState what="Échéance" href="/loyers" label="Retour aux loyers" />
   }
 
-  const months = FREQUENCY_MONTHS[lease.paymentFrequency]
-  const { rent, charges } = rentAt(lease, due.periodStart)
-  const rentPart = roundMoney(rent * months)
-  const chargesPart = roundMoney(charges * months)
+  const { rent, charges } = dueBreakdown(due, lease)
   const isFull = due.status === "payé"
   const title = isFull ? "Quittance de loyer" : "Reçu de paiement partiel"
   const names = lease.tenantIds.map((tenantId) => tenantName(tenants.get(tenantId))).join(" et ")
@@ -103,11 +100,11 @@ export function Receipt() {
           <tbody className="divide-y divide-[#d9e0dc]">
             <tr>
               <td className="py-2">Loyer hors charges</td>
-              <td className="tabular py-2 text-right">{formatCurrency(rentPart)}</td>
+              <td className="tabular py-2 text-right">{formatCurrency(rent)}</td>
             </tr>
             <tr>
               <td className="py-2">Provisions pour charges</td>
-              <td className="tabular py-2 text-right">{formatCurrency(chargesPart)}</td>
+              <td className="tabular py-2 text-right">{formatCurrency(charges)}</td>
             </tr>
             <tr className="font-semibold">
               <td className="py-2">Total dû pour la période</td>

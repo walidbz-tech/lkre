@@ -27,7 +27,13 @@ import { Textarea } from "@/components/ui/textarea"
 import { useBatch, useDb, useToday } from "@/hooks/use-data"
 import { generateDueSchedule } from "@/lib/business/dues"
 import { findOverlappingLease, FREQUENCY_MONTHS } from "@/lib/business/leases"
-import { createLeaseOps, updateLeaseOps, type InitialReading } from "@/lib/data/operations"
+import {
+  createLeaseOps,
+  FREQUENCY_LOCKED_MESSAGE,
+  hasSettledDues,
+  updateLeaseOps,
+  type InitialReading,
+} from "@/lib/data/operations"
 import {
   formatCurrency,
   formatDate,
@@ -151,10 +157,14 @@ export function LeaseForm({
       return
     }
     if (lease) {
+      if (values.paymentFrequency !== lease.paymentFrequency && hasSettledDues(data, lease.id)) {
+        form.setError("paymentFrequency", { message: FREQUENCY_LOCKED_MESSAGE })
+        return
+      }
       const ok = await runMutation(
         () => batch.mutateAsync(updateLeaseOps(data, lease.id, values, today)),
         "Contrat modifié",
-        "Les échéances ont été recalculées."
+        "Les échéances non soldées ont été recalculées."
       )
       if (ok) router.push(`/contrats/detail?id=${lease.id}`)
       return

@@ -39,7 +39,7 @@ export function EditLeasePage() {
       <BackLink href={`/contrats/detail?id=${lease.id}`}>Retour au contrat</BackLink>
       <PageHeader
         title="Modifier le contrat"
-        description="Les échéances non payées seront recalculées selon les nouvelles conditions."
+        description="Les échéances non soldées seront recalculées selon les nouvelles conditions. Les échéances soldées ne changent pas."
       />
       <LeaseForm key={lease.id} lease={lease} />
     </>

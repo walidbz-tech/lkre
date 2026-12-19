@@ -241,6 +241,9 @@ export const rentDueInputSchema = z.object({
   periodEnd: isoDate,
   dueDate: isoDate,
   amountDue: money,
+  /** Détail de `amountDue` ; absent des échéances créées avant la spec 001. */
+  rentPart: money.optional(),
+  chargesPart: money.optional(),
 })
 export type RentDueInput = z.input<typeof rentDueInputSchema>
 export const rentDueSchema = baseEntitySchema.extend(rentDueInputSchema.shape)
