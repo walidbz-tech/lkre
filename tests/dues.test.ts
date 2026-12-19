@@ -14,6 +14,8 @@ describe("generateDueSchedule", () => {
       periodEnd: "2026-01-31",
       dueDate: "2026-01-05",
       amountDue: 850,
+      rentPart: 800,
+      chargesPart: 50,
     })
     expect(dues[5]).toMatchObject({ periodStart: "2026-06-01", periodEnd: "2026-06-30", dueDate: "2026-06-05" })
   })
@@ -96,7 +98,7 @@ describe("planDueSync", () => {
     const existing = [
       { id: "a", periodStart: "2026-01-01", periodEnd: "2026-01-31", dueDate: "2026-01-05", amountDue: 850 },
     ]
-    const plan = planDueSync(lease, existing, new Set(), "2026-01-01")
+    const plan = planDueSync(lease, existing, new Map(), "2026-01-01")
     expect(plan.create.map((spec) => spec.periodStart)).toEqual(["2026-02-01", "2026-03-01"])
     expect(plan.update).toEqual([])
     expect(plan.remove).toEqual([])
@@ -108,15 +110,15 @@ describe("planDueSync", () => {
       { id: "z", periodStart: "2026-06-01", periodEnd: "2026-06-30", dueDate: "2026-06-05", amountDue: 850 },
       { id: "y", periodStart: "2026-07-01", periodEnd: "2026-07-31", dueDate: "2026-07-05", amountDue: 850 },
     ]
-    const plan = planDueSync(lease, existing, new Set(["y"]), "2026-01-01")
-    expect(plan.update).toEqual([{ id: "a", patch: { amountDue: 850 } }])
+    const plan = planDueSync(lease, existing, new Map([["y", 850]]), "2026-01-01")
+    expect(plan.update).toEqual([{ id: "a", patch: { amountDue: 850, rentPart: 800, chargesPart: 50 } }])
     expect(plan.remove).toEqual(["z"])
   })
 
   it("est idempotent", () => {
-    const first = planDueSync(lease, [], new Set(), "2026-01-01")
+    const first = planDueSync(lease, [], new Map(), "2026-01-01")
     const existing = first.create.map((spec, i) => ({ id: String(i), ...spec }))
-    const second = planDueSync(lease, existing, new Set(), "2026-01-01")
+    const second = planDueSync(lease, existing, new Map(), "2026-01-01")
     expect(second).toEqual({ create: [], update: [], remove: [] })
   })
 })
