@@ -19,6 +19,11 @@ export async function apiFetch<T>(url: string, init?: RequestInit): Promise<T> {
   return body as T
 }
 
+/** JSON ignore les champs `undefined` : un champ vidé est envoyé à `null` pour être effacé. */
+function encodePatch<T extends object>(patch: T): T {
+  return Object.fromEntries(Object.entries(patch).map(([key, value]) => [key, value ?? null])) as T
+}
+
 export function createHttpStore(): DataStore {
   const base = "/api/data"
   return {
@@ -37,11 +42,16 @@ export function createHttpStore(): DataStore {
     update: <C extends CollectionName>(collection: C, id: string, patch: EntityPatch<C>) =>
       apiFetch<EntityMap[C]>(`${base}/${collection}/${encodeURIComponent(id)}`, {
         method: "PATCH",
-        body: JSON.stringify(patch),
+        body: JSON.stringify(encodePatch(patch)),
       }),
     remove: (collection, id) => apiFetch<void>(`${base}/${collection}/${encodeURIComponent(id)}`, { method: "DELETE" }),
     batch: (ops: BatchOp[]) =>
-      apiFetch<BatchResult>(`${base}/batch`, { method: "POST", body: JSON.stringify({ ops }) }),
+      apiFetch<BatchResult>(`${base}/batch`, {
+        method: "POST",
+        body: JSON.stringify({
+          ops: ops.map((op) => (op.op === "update" ? { ...op, patch: encodePatch(op.patch) } : op)),
+        }),
+      }),
     getAll: () => apiFetch<UserData>(base),
     replaceAll: async (data: UserData) => {
       await apiFetch<unknown>(base, { method: "PUT", body: JSON.stringify(data) })

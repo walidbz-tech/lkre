@@ -76,6 +76,11 @@ function validate<C extends CollectionName>(collection: C, entity: unknown): Ent
   return parsed.data
 }
 
+/** `null` efface un champ facultatif (voir `encodePatch` dans http-store). */
+function decodePatch(patch: object): object {
+  return Object.fromEntries(Object.entries(patch).map(([key, value]) => [key, value ?? undefined]))
+}
+
 /**
  * Applique une liste d'opérations sur une copie de la base. En cas d'erreur,
  * aucune modification n'est conservée (atomicité).
@@ -106,7 +111,7 @@ export function applyBatch(
       const current = items[index]
       const entity = validate(op.collection, {
         ...current,
-        ...op.patch,
+        ...decodePatch(op.patch),
         id: current.id,
         userId,
         createdAt: current.createdAt,
