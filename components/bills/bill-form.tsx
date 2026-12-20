@@ -20,6 +20,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Textarea } from "@/components/ui/textarea"
 import { useBatch, useDb, useToday } from "@/hooks/use-data"
 import { activeLeaseFor } from "@/lib/business/leases"
+import { saveBillOps } from "@/lib/data/operations"
 import { BILL_CATEGORY_LABELS } from "@/lib/format"
 import {
   BILL_CATEGORIES,
@@ -88,12 +89,7 @@ export function BillFormDialog({
       paidDate: values.status === "payée" ? values.paidDate : "",
     }
     const ok = await runMutation(
-      () =>
-        batch.mutateAsync([
-          bill
-            ? { op: "update", collection: "utilityBills", id: bill.id, patch: payload }
-            : { op: "create", collection: "utilityBills", data: payload },
-        ]),
+      () => batch.mutateAsync(saveBillOps(data, payload, bill?.id ?? crypto.randomUUID())),
       bill ? "Facture modifiée" : "Facture ajoutée",
       values.provider
     )

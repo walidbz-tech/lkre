@@ -335,7 +335,7 @@ export function LeaseDetail() {
         open={dialog === "delete"}
         onOpenChange={(open) => setDialog(open ? "delete" : null)}
         title="Supprimer ce contrat ?"
-        description={`Les ${view.leaseDues.length} échéances et ${view.payments.length} paiement(s) associés seront supprimés. Les relevés et factures sont conservés. Pour garder l'historique, préférez « Terminer le contrat ».`}
+        description={`Les ${view.leaseDues.length} échéances et ${view.payments.length} paiement(s) associés seront supprimés. Les relevés et factures sont conservés.${view.payments.some((payment) => payment.distribution) ? " Les loyers répartis entre les membres de la famille seront aussi retirés de leurs cumuls." : ""} Pour garder l'historique, préférez « Terminer le contrat ».`}
         onConfirm={async () => {
           const ok = await runMutation(() => batch.mutateAsync(deleteLeaseOps(data, lease.id)), "Contrat supprimé")
           if (ok) router.replace("/contrats")

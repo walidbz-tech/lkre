@@ -7,6 +7,7 @@ import { useState } from "react"
 import { ConfirmDialog } from "@/components/common/confirm-dialog"
 import { runMutation } from "@/components/common/mutation"
 import { DueStatusBadge } from "@/components/common/status-badge"
+import { DistributionSummary } from "@/components/families/distribution-summary"
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import { useBatch } from "@/hooks/use-data"
@@ -122,6 +123,9 @@ export function DueList({
                             <Trash2Icon />
                           </Button>
                         </span>
+                        <div className="w-full empty:hidden">
+                          <DistributionSummary distribution={payment.distribution} />
+                        </div>
                       </li>
                     ))}
                   </ul>

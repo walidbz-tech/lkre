@@ -1,5 +1,7 @@
 import { z } from "zod"
 
+import { isFullTotal, parseShare, SHARE_ERROR } from "@/lib/business/shares"
+
 /**
  * Schémas zod partagés entre le client, les routes API et les adaptateurs de
  * stockage. Les dates « métier » sont des chaînes ISO `yyyy-MM-dd`, les
@@ -93,6 +95,48 @@ export const registerSchema = z
 export type RegisterInput = z.infer<typeof registerSchema>
 
 /* ------------------------------------------------------------------ */
+/* Familles et répartition                                             */
+/* ------------------------------------------------------------------ */
+
+export const GENDERS = ["homme", "femme"] as const
+export type Gender = (typeof GENDERS)[number]
+
+export const familyMemberSchema = z.object({
+  id: z.string().min(1),
+  firstName: text(80).min(1, { error: "Prénom requis" }),
+  lastName: text(80).min(1, { error: "Nom requis" }),
+  gender: z.enum(GENDERS, { error: "Sexe requis" }),
+})
+export type FamilyMember = z.infer<typeof familyMemberSchema>
+
+export const familyInputSchema = z.object({
+  name: text(120).min(1, { error: "Nom requis" }),
+  members: z.array(familyMemberSchema).min(1, { error: "Au moins un membre" }),
+  notes: text(2000).default(""),
+})
+export type FamilyInput = z.input<typeof familyInputSchema>
+export const familySchema = baseEntitySchema.extend(familyInputSchema.shape)
+export type Family = z.infer<typeof familySchema>
+
+/** Part d'un membre, conservée telle que saisie (« 1/3 », « 40 % »). Vide = 0. */
+export const memberShareSchema = z.object({
+  memberId: z.string().min(1),
+  share: z
+    .string()
+    .trim()
+    .transform((value) => value || "0")
+    .refine((value) => parseShare(value) !== null, { error: SHARE_ERROR }),
+})
+export type MemberShare = z.infer<typeof memberShareSchema>
+
+/** Répartition acquise d'un paiement ou d'une facture entre les membres d'une famille. */
+export const distributionSchema = z.object({
+  familyId: z.string().min(1),
+  parts: z.array(z.object({ memberId: z.string().min(1), share: z.string(), amount: money })),
+})
+export type Distribution = z.infer<typeof distributionSchema>
+
+/* ------------------------------------------------------------------ */
 /* Biens                                                               */
 /* ------------------------------------------------------------------ */
 
@@ -111,18 +155,26 @@ export const addressSchema = z.object({
 })
 export type Address = z.infer<typeof addressSchema>
 
-export const propertyInputSchema = z.object({
-  name: text(120).min(1, { error: "Nom requis" }),
-  type: z.enum(PROPERTY_TYPES, { error: "Type requis" }),
-  address: addressSchema,
-  surface: z.number({ error: "Surface requise" }).min(0, { error: "Surface invalide" }).max(100000),
-  rooms: z.number({ error: "Nombre de pièces requis" }).int({ error: "Nombre entier attendu" }).min(0).max(100),
-  furnished: z.boolean(),
-  defaultRent: money,
-  defaultCharges: money,
-  purchasePrice: money.optional(),
-  notes: text(2000).default(""),
-})
+export const propertyInputSchema = z
+  .object({
+    name: text(120).min(1, { error: "Nom requis" }),
+    type: z.enum(PROPERTY_TYPES, { error: "Type requis" }),
+    address: addressSchema,
+    surface: z.number({ error: "Surface requise" }).min(0, { error: "Surface invalide" }).max(100000),
+    rooms: z.number({ error: "Nombre de pièces requis" }).int({ error: "Nombre entier attendu" }).min(0).max(100),
+    furnished: z.boolean(),
+    defaultRent: money,
+    defaultCharges: money,
+    purchasePrice: money.optional(),
+    notes: text(2000).default(""),
+    /** Famille propriétaire ; vide = aucune. */
+    familyId: z.string().optional(),
+    shares: z.array(memberShareSchema).optional(),
+  })
+  .refine((property) => !property.familyId || isFullTotal((property.shares ?? []).map((item) => item.share)), {
+    error: "Le total des parts doit être de 100 %.",
+    path: ["shares"],
+  })
 export type PropertyInput = z.input<typeof propertyInputSchema>
 export const propertySchema = baseEntitySchema.extend(propertyInputSchema.shape)
 export type Property = z.infer<typeof propertySchema>
@@ -263,6 +315,7 @@ export const paymentInputSchema = z.object({
   method: z.enum(PAYMENT_METHODS, { error: "Moyen de paiement requis" }),
   reference: text(120).default(""),
   note: text(500).default(""),
+  distribution: distributionSchema.nullable().optional(),
 })
 export type PaymentInput = z.input<typeof paymentInputSchema>
 export const paymentSchema = baseEntitySchema.extend(paymentInputSchema.shape)
@@ -296,6 +349,7 @@ export const utilityBillInputSchema = z
     paidBy: z.enum(BILL_PAYERS),
     note: text(1000).default(""),
     file: attachmentSchema.optional(),
+    distribution: distributionSchema.nullable().optional(),
   })
   .refine((bill) => bill.periodEnd >= bill.periodStart, {
     error: "La fin de période doit suivre le début",
@@ -314,6 +368,7 @@ export type UtilityBill = z.infer<typeof utilityBillSchema>
 /* ------------------------------------------------------------------ */
 
 export const COLLECTIONS = [
+  "families",
   "properties",
   "tenants",
   "leases",
@@ -325,6 +380,7 @@ export const COLLECTIONS = [
 export type CollectionName = (typeof COLLECTIONS)[number]
 
 export interface EntityMap {
+  families: Family
   properties: Property
   tenants: Tenant
   leases: Lease
@@ -335,6 +391,7 @@ export interface EntityMap {
 }
 
 export const entitySchemas = {
+  families: familySchema,
   properties: propertySchema,
   tenants: tenantSchema,
   leases: leaseSchema,
@@ -358,6 +415,7 @@ export interface Database extends UserData {
 }
 
 export const userDataSchema = z.object({
+  families: z.array(familySchema).default([]),
   properties: z.array(propertySchema).default([]),
   tenants: z.array(tenantSchema).default([]),
   leases: z.array(leaseSchema).default([]),
@@ -369,6 +427,7 @@ export const userDataSchema = z.object({
 
 export function emptyUserData(): UserData {
   return {
+    families: [],
     properties: [],
     tenants: [],
     leases: [],

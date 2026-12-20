@@ -13,6 +13,8 @@ import { BillStatusBadge, LeaseStatusBadge, PropertyStatusBadge } from "@/compon
 import { Button } from "@/components/ui/button"
 import { useLookups } from "@/hooks/use-lookups"
 import { billUrgency } from "@/lib/business/bills"
+import { memberName } from "@/lib/business/families"
+import { formatShare } from "@/lib/business/shares"
 import { computeConsumptions } from "@/lib/business/meters"
 import {
   BILL_CATEGORY_SHORT,
@@ -64,6 +66,7 @@ export function PropertyDetail() {
   if (!property || !view) return <NotFoundState what="Bien" href="/biens" label="Retour aux biens" />
 
   const { active } = view
+  const family = data.families.find((item) => item.id === property.familyId)
   const address = [
     property.address.street,
     property.address.complement,
@@ -166,6 +169,30 @@ export function PropertyDetail() {
               <Link href={`/contrats/nouveau?bien=${property.id}`} className="font-medium text-primary hover:underline">
                 Créer un contrat
               </Link>
+            </p>
+          )}
+        </SectionCard>
+
+        <SectionCard title="Famille">
+          {family ? (
+            <div className="space-y-3">
+              <Link href={`/familles/detail?id=${family.id}`} className="font-medium hover:underline">
+                {family.name}
+              </Link>
+              <ul className="space-y-1 text-sm">
+                {family.members.map((member) => (
+                  <li key={member.id} className="flex justify-between gap-3">
+                    <span>{memberName(member)}</span>
+                    <span className="tabular text-muted-foreground">
+                      {formatShare(property.shares?.find((item) => item.memberId === member.id)?.share ?? "0")}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              Aucune famille. Modifiez le bien pour en choisir une et répartir ses loyers.
             </p>
           )}
         </SectionCard>

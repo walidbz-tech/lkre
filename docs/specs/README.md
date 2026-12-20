@@ -40,3 +40,4 @@ Si la réalisation révèle un manque, on corrige d'abord la spec et on la fait 
 | N°  | Spec                                                          | Statut | Règles concernées                      |
 | --- | ------------------------------------------------------------- | ------ | -------------------------------------- |
 | 001 | [Protéger les échéances payées](001-echeances-payees/spec.md) | Livrée | `ECH-08`, `QUI-03`, `CTR-15`, `LIM-02` |
+| 002 | [Familles et répartition des loyers](002-familles/spec.md)    | Livrée | `FAM-01` à `FAM-15` (nouvelles)        |
