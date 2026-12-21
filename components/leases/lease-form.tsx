@@ -16,7 +16,8 @@ import { runMutation } from "@/components/common/mutation"
 import { SelectField } from "@/components/common/select-field"
 import { Spinner } from "@/components/common/spinner"
 import { PropertyFormDialog } from "@/components/properties/property-form"
-import { TenantFormDialog } from "@/components/tenants/tenant-form"
+import { personLabel } from "@/lib/business/persons"
+import { PersonFormDialog } from "@/components/persons/person-form"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -34,15 +35,7 @@ import {
   updateLeaseOps,
   type InitialReading,
 } from "@/lib/data/operations"
-import {
-  formatCurrency,
-  formatDate,
-  FREQUENCY_LABELS,
-  METER_LABELS,
-  METER_UNITS,
-  roundMoney,
-  tenantName,
-} from "@/lib/format"
+import { formatCurrency, formatDate, FREQUENCY_LABELS, METER_LABELS, METER_UNITS, roundMoney } from "@/lib/format"
 import { leaseInputSchema, METER_TYPES, PAYMENT_FREQUENCIES, type LeaseInput } from "@/lib/schemas"
 import type { Lease, MeterType } from "@/types"
 
@@ -185,7 +178,7 @@ export function LeaseForm({
   })
 
   const properties = [...data.properties].sort((a, b) => a.name.localeCompare(b.name))
-  const tenants = [...data.tenants].sort((a, b) => a.lastName.localeCompare(b.lastName))
+  const persons = [...data.persons].sort((a, b) => a.lastName.localeCompare(b.lastName))
 
   return (
     <form onSubmit={onSubmit} noValidate className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
@@ -238,12 +231,12 @@ export function LeaseForm({
                         <span id="tenants-label">Locataire(s)</span>
                       </FieldLabel>
                       <Button type="button" variant="ghost" size="sm" onClick={() => setTenantDialog(true)}>
-                        <PlusIcon /> Nouveau locataire
+                        <PlusIcon /> Nouvelle personne
                       </Button>
                     </div>
-                    {tenants.length === 0 ? (
+                    {persons.length === 0 ? (
                       <p className="text-sm text-muted-foreground">
-                        Aucun locataire enregistré. Ajoutez-en un avec le bouton ci-dessus.
+                        Aucune personne enregistrée. Ajoutez-en une avec le bouton ci-dessus.
                       </p>
                     ) : (
                       <div
@@ -251,22 +244,22 @@ export function LeaseForm({
                         aria-labelledby="tenants-label"
                         className="grid max-h-56 gap-1 overflow-y-auto rounded-lg border p-1.5 sm:grid-cols-2"
                       >
-                        {tenants.map((tenant) => {
-                          const checked = field.value.includes(tenant.id)
+                        {persons.map((person) => {
+                          const checked = field.value.includes(person.id)
                           return (
                             <label
-                              key={tenant.id}
+                              key={person.id}
                               className="flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-2 text-sm hover:bg-muted has-data-[state=checked]:bg-accent"
                             >
                               <Checkbox
                                 checked={checked}
                                 onCheckedChange={(value) =>
                                   field.onChange(
-                                    value ? [...field.value, tenant.id] : field.value.filter((id) => id !== tenant.id)
+                                    value ? [...field.value, person.id] : field.value.filter((id) => id !== person.id)
                                   )
                                 }
                               />
-                              {tenantName(tenant)}
+                              <span className="min-w-0 break-words">{personLabel(person)}</span>
                             </label>
                           )
                         })}
@@ -502,7 +495,7 @@ export function LeaseForm({
         onOpenChange={setPropertyDialog}
         onSaved={(id) => setValue("propertyId", id, { shouldValidate: true })}
       />
-      <TenantFormDialog
+      <PersonFormDialog
         open={tenantDialog}
         onOpenChange={setTenantDialog}
         onSaved={(id) => setValue("tenantIds", [...getValues("tenantIds"), id], { shouldValidate: true })}

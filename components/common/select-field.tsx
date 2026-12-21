@@ -31,7 +31,12 @@ export function SelectField({
   ariaLabel?: string
 }) {
   return (
-    <Select value={value || undefined} onValueChange={onValueChange} disabled={disabled}>
+    <Select
+      value={value || undefined}
+      // Radix émet "" si la valeur n'est pas encore parmi les options (élément tout juste créé).
+      onValueChange={(next) => next && onValueChange(next)}
+      disabled={disabled}
+    >
       <SelectTrigger id={id} aria-invalid={invalid} aria-label={ariaLabel} className={cn("w-full", className)}>
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>

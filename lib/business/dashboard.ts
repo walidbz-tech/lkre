@@ -282,7 +282,7 @@ export function computeDashboard(data: UserData, options: DashboardOptions): Das
     .map((method) => ({ method, ...(methodTotals.get(method) ?? { amount: 0, count: 0 }) }))
     .filter((entry) => entry.count > 0)
 
-  const tenantsById = new Map(data.tenants.map((tenant) => [tenant.id, tenant]))
+  const tenantsById = new Map(data.persons.map((person) => [person.id, person]))
   const propertyRows: PropertyRow[] = properties.map((property) => {
     const propertyLeases = leases.filter((lease) => lease.propertyId === property.id)
     const active = activeLeaseFor(property.id, propertyLeases, today)

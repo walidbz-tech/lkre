@@ -1,7 +1,7 @@
 import { format, isValid, parse, parseISO } from "date-fns"
 import { fr } from "date-fns/locale"
 
-import type { BillCategory, MeterContext, MeterType, PaymentFrequency, PaymentMethod, Tenant } from "@/types"
+import type { BillCategory, MeterContext, MeterType, PaymentFrequency, PaymentMethod, Person } from "@/types"
 
 const currencyFormatter = new Intl.NumberFormat("fr-FR", {
   style: "currency",
@@ -180,7 +180,7 @@ export function capitalize(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1)
 }
 
-export function tenantName(tenant: Pick<Tenant, "firstName" | "lastName"> | undefined | null): string {
+export function tenantName(tenant: Pick<Person, "firstName" | "lastName"> | undefined | null): string {
   if (!tenant) return "Locataire supprimé"
   return `${tenant.firstName} ${tenant.lastName}`.trim()
 }

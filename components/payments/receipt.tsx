@@ -17,7 +17,7 @@ import { formatCurrency, formatDate, formatPeriod, METHOD_LABELS, tenantName } f
 export function Receipt() {
   const id = useSearchParams().get("id")
   const { user } = useAuth()
-  const { isLoading, duesById, leases, properties, tenants, today } = useLookups()
+  const { isLoading, duesById, leases, properties, persons, today } = useLookups()
   if (isLoading) return <PageSkeleton />
   const due = id ? duesById.get(id) : undefined
   const lease = due ? leases.get(due.leaseId) : undefined
@@ -29,7 +29,7 @@ export function Receipt() {
   const { rent, charges } = dueBreakdown(due, lease)
   const isFull = due.status === "payé"
   const title = isFull ? "Quittance de loyer" : "Reçu de paiement partiel"
-  const names = lease.tenantIds.map((tenantId) => tenantName(tenants.get(tenantId))).join(" et ")
+  const names = lease.tenantIds.map((tenantId) => tenantName(persons.get(tenantId))).join(" et ")
   const address = [
     property.address.street,
     property.address.complement,

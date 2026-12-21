@@ -32,7 +32,34 @@
       "lastName": "Benali",
       "gender": "homme",
       "idNumber": "DEMO-0003",
-      "notes": ""
+      "notes": "Bénéficiaire du T2 et futur locataire du studio.",
+      "email": "yanis.benali@example.com",
+      "phone": "07 45 12 89 30",
+      "birthDate": "1998-11-02",
+      "emergencyContact": "",
+      "guarantor": {
+        "name": "Visale",
+        "phone": ""
+      }
+    },
+    {
+      "id": "t-camille",
+      "userId": "demo",
+      "createdAt": "2026-03-01T09:00:00.000Z",
+      "updatedAt": "2026-03-01T09:00:00.000Z",
+      "firstName": "Camille",
+      "lastName": "Rousseau",
+      "gender": "femme",
+      "idNumber": "DEMO-0004",
+      "email": "camille.rousseau@example.com",
+      "phone": "06 12 34 56 78",
+      "birthDate": "1994-05-17",
+      "emergencyContact": "Hélène Rousseau — 06 98 76 54 32",
+      "guarantor": {
+        "name": "Hélène Rousseau",
+        "phone": "06 98 76 54 32"
+      },
+      "notes": "Préfère être contactée par SMS."
     }
   ],
   "properties": [
@@ -95,44 +122,6 @@
       "notes": "Meublé, inventaire à jour (mars)."
     }
   ],
-  "tenants": [
-    {
-      "id": "t-camille",
-      "userId": "demo",
-      "createdAt": "2026-03-01T09:00:00.000Z",
-      "updatedAt": "2026-03-01T09:00:00.000Z",
-      "firstName": "Camille",
-      "lastName": "Rousseau",
-      "email": "camille.rousseau@example.com",
-      "phone": "06 12 34 56 78",
-      "birthDate": "1994-05-17",
-      "idNumber": "",
-      "emergencyContact": "Hélène Rousseau — 06 98 76 54 32",
-      "guarantor": {
-        "name": "Hélène Rousseau",
-        "phone": "06 98 76 54 32"
-      },
-      "notes": "Préfère être contactée par SMS."
-    },
-    {
-      "id": "t-yanis",
-      "userId": "demo",
-      "createdAt": "2026-03-01T09:00:00.000Z",
-      "updatedAt": "2026-03-01T09:00:00.000Z",
-      "firstName": "Yanis",
-      "lastName": "Benali",
-      "email": "yanis.benali@example.com",
-      "phone": "07 45 12 89 30",
-      "birthDate": "1998-11-02",
-      "idNumber": "",
-      "emergencyContact": "",
-      "guarantor": {
-        "name": "Visale",
-        "phone": ""
-      },
-      "notes": "Dossier en cours pour le studio."
-    }
-  ],
   "leases": [
     {
       "id": "l-canal",
@@ -151,6 +140,25 @@
       "paymentDay": 5,
       "paymentFrequency": "monthly",
       "notes": "Bail d'habitation vide, 3 ans.",
+      "rentRevisions": []
+    },
+    {
+      "id": "l-studio",
+      "userId": "demo",
+      "createdAt": "2026-03-01T09:00:00.000Z",
+      "updatedAt": "2026-03-01T09:00:00.000Z",
+      "propertyId": "p-lyon",
+      "tenantIds": ["pe-yanis"],
+      "startDate": "2026-10-01",
+      "endDate": "2027-09-30",
+      "status": "à venir",
+      "terminatedAt": "",
+      "rentAmount": 560,
+      "chargesAmount": 40,
+      "depositAmount": 560,
+      "paymentDay": 5,
+      "paymentFrequency": "monthly",
+      "notes": "",
       "rentRevisions": []
     }
   ],

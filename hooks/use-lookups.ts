@@ -19,16 +19,16 @@ export function useLookups() {
 
   const lookups = useMemo(() => {
     const properties = new Map(data.properties.map((p) => [p.id, p]))
-    const tenants = new Map(data.tenants.map((t) => [t.id, t]))
+    const persons = new Map(data.persons.map((p) => [p.id, p]))
     const leases = new Map<string, LeaseView>(
       data.leases.map((l) => [l.id, { ...l, computedStatus: computeLeaseStatus(l, today) }])
     )
     const dues = enrichDues(data.rentDues, data.payments, today)
     const duesById = new Map(dues.map((d) => [d.id, d]))
     const leaseTenants = (lease: Pick<Lease, "tenantIds">) =>
-      lease.tenantIds.map((id) => tenantName(tenants.get(id))).join(", ")
+      lease.tenantIds.map((id) => tenantName(persons.get(id))).join(", ")
     const propertyName = (id: string) => properties.get(id)?.name ?? "Bien supprimé"
-    return { properties, tenants, leases, dues, duesById, leaseTenants, propertyName }
+    return { properties, persons, leases, dues, duesById, leaseTenants, propertyName }
   }, [data, today])
 
   return { ...db, today, ...lookups }

@@ -33,7 +33,7 @@ import { PropertyFormDialog } from "./property-form"
 export function PropertyDetail() {
   const id = useSearchParams().get("id")
   const router = useRouter()
-  const { data, isLoading, error, refetch, properties, leases, dues, leaseTenants, tenants, today } = useLookups()
+  const { data, isLoading, error, refetch, properties, leases, dues, leaseTenants, persons, today } = useLookups()
   const [editOpen, setEditOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const property = id ? properties.get(id) : undefined
@@ -141,13 +141,13 @@ export function PropertyDetail() {
               <ul className="space-y-1">
                 {active.tenantIds.map((tenantId) => (
                   <li key={tenantId}>
-                    <Link href={`/locataires/detail?id=${tenantId}`} className="font-medium hover:underline">
-                      {tenants.get(tenantId)
-                        ? `${tenants.get(tenantId)!.firstName} ${tenants.get(tenantId)!.lastName}`
+                    <Link href={`/personnes/detail?id=${tenantId}`} className="font-medium hover:underline">
+                      {persons.get(tenantId)
+                        ? `${persons.get(tenantId)!.firstName} ${persons.get(tenantId)!.lastName}`
                         : "Locataire supprimé"}
                     </Link>
                     <span className="block text-xs text-muted-foreground">
-                      {[tenants.get(tenantId)?.phone, tenants.get(tenantId)?.email].filter(Boolean).join(" · ")}
+                      {[persons.get(tenantId)?.phone, persons.get(tenantId)?.email].filter(Boolean).join(" · ")}
                     </span>
                   </li>
                 ))}

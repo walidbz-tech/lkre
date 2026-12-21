@@ -1,9 +1,12 @@
-import type { Metadata } from "next"
+import { Suspense } from "react"
 
-import { TenantsPage } from "@/components/tenants/tenants-page"
-
-export const metadata: Metadata = { title: "Locataires" }
+import { PageSkeleton } from "@/components/common/page-skeleton"
+import { RedirectPage } from "@/components/common/redirect-page"
 
 export default function Page() {
-  return <TenantsPage />
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <RedirectPage to="/personnes?role=locataire" />
+    </Suspense>
+  )
 }

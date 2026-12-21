@@ -1,5 +1,13 @@
 import { isSettled, planDueSync } from "@/lib/business/dues"
 import {
+  mergePersonFields,
+  relinkDistribution,
+  relinkLease,
+  relinkPayment,
+  relinkProperty,
+  sharedProperty,
+} from "@/lib/business/merge-persons"
+import {
   distributeCharge,
   distributeRent,
   findIdNumberOwner,
@@ -227,10 +235,6 @@ export function deletePropertyOps(data: UserData, propertyId: string): BatchOp[]
   ]
 }
 
-export function tenantLeases(data: UserData, tenantId: string): Lease[] {
-  return data.leases.filter((lease) => lease.tenantIds.includes(tenantId))
-}
-
 export interface PaymentDraft {
   rentDueId: string
   tenantId: string
@@ -347,12 +351,13 @@ export function savePropertyOps(
   ]
 }
 
-export const PERSON_IN_USE_MESSAGE = "Cette personne bénéficie d'un bien ou a un historique de répartition."
+export const PERSON_IN_USE_MESSAGE =
+  "Cette personne figure sur un contrat, bénéficie d'un bien ou a un historique de répartition."
 
 /** Message si le numéro appartient déjà à une autre personne (`PER-11`). */
 export function idNumberConflict(data: UserData, idNumber: string, personId: string): string | null {
   const owner = findIdNumberOwner(data.persons, idNumber, personId)
-  return owner ? `Ce numéro de pièce d'identité est déjà celui de ${personName(owner)}.` : null
+  return owner ? `Ce numéro est déjà celui de ${personName(owner)}.` : null
 }
 
 export function savePersonOps(data: UserData, input: NewEntity<"persons">, personId: string): BatchOp[] {
@@ -363,6 +368,49 @@ export function savePersonOps(data: UserData, input: NewEntity<"persons">, perso
       ? { op: "update", collection: "persons", id: personId, patch: input }
       : { op: "create", collection: "persons", id: personId, data: input },
   ]
+}
+
+/**
+ * Réunit la fiche `otherId` dans la fiche `keptId`, en un seul lot. `otherValues` :
+ * saisie en cours sur la fiche absorbée, pour ne pas la perdre.
+ */
+export function mergePersonsOps(
+  data: UserData,
+  keptId: string,
+  otherId: string,
+  otherValues?: NewEntity<"persons">
+): BatchOp[] {
+  const kept = data.persons.find((person) => person.id === keptId)
+  const other = data.persons.find((person) => person.id === otherId)
+  if (!kept || !other || keptId === otherId) throw new DataError("Personne introuvable.", 404, "not_found")
+  const property = sharedProperty(data, keptId, otherId)
+  if (property) {
+    throw new DataError(
+      `Ces deux fiches bénéficient du même bien (${property.name}). Corrigez d'abord ses bénéficiaires.`,
+      409,
+      "shared_property"
+    )
+  }
+  const ops: BatchOp[] = [
+    { op: "update", collection: "persons", id: keptId, patch: mergePersonFields(kept, { ...other, ...otherValues }) },
+  ]
+  for (const item of data.properties) {
+    const patch = relinkProperty(item, otherId, keptId)
+    if (patch) ops.push({ op: "update", collection: "properties", id: item.id, patch })
+  }
+  for (const item of data.leases) {
+    const patch = relinkLease(item, otherId, keptId)
+    if (patch) ops.push({ op: "update", collection: "leases", id: item.id, patch })
+  }
+  for (const item of data.payments) {
+    const patch = relinkPayment(item, otherId, keptId)
+    if (patch) ops.push({ op: "update", collection: "payments", id: item.id, patch })
+  }
+  for (const item of data.utilityBills) {
+    const patch = relinkDistribution(item, otherId, keptId)
+    if (patch) ops.push({ op: "update", collection: "utilityBills", id: item.id, patch })
+  }
+  return [...ops, { op: "remove", collection: "persons", id: otherId }]
 }
 
 export function deletePersonOps(data: UserData, personId: string): BatchOp[] {

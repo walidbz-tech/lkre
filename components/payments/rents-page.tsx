@@ -46,7 +46,7 @@ const PAGE = 30
 export function RentsPage() {
   const params = useSearchParams()
   const batch = useBatch()
-  const { data, isLoading, error, refetch, today, dues, leases, tenants, propertyName, leaseTenants } = useLookups()
+  const { data, isLoading, error, refetch, today, dues, leases, persons, propertyName, leaseTenants } = useLookups()
   const [view, setView] = useState<"global" | "lease">(params.get("contrat") ? "lease" : "global")
   const [property, setProperty] = useState(params.get("bien") ?? "all")
   const [tenant, setTenant] = useState("all")
@@ -196,7 +196,9 @@ export function RentsPage() {
                   value={tenant}
                   onValueChange={setTenant}
                   allLabel="Tous les locataires"
-                  options={data.tenants.map((item) => ({ value: item.id, label: tenantName(item) }))}
+                  options={data.persons
+                    .filter((item) => data.leases.some((lease) => lease.tenantIds.includes(item.id)))
+                    .map((item) => ({ value: item.id, label: tenantName(item) }))}
                 />
                 <FilterSelect
                   ariaLabel="Filtrer par statut"
@@ -263,7 +265,7 @@ export function RentsPage() {
                   view === "global"
                     ? (due) => {
                         const lease = leases.get(due.leaseId)
-                        return `${propertyName(due.propertyId)} · ${lease ? lease.tenantIds.map((id) => tenantName(tenants.get(id))).join(", ") : ""}`
+                        return `${propertyName(due.propertyId)} · ${lease ? lease.tenantIds.map((id) => tenantName(persons.get(id))).join(", ") : ""}`
                       }
                     : undefined
                 }
