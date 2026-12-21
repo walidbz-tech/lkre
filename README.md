@@ -1,13 +1,13 @@
 # LKRE — Gestion locative
 
-Application web de gestion de biens locatifs pour propriétaires particuliers : biens, familles propriétaires, locataires, contrats, échéances de loyer, paiements (y compris par tranches), quittances imprimables, factures d'énergie et d'eau, relevés de compteurs et tableau de bord.
+Application web de gestion de biens locatifs pour propriétaires particuliers : biens, bénéficiaires, locataires, contrats, échéances de loyer, paiements (y compris par tranches), quittances imprimables, factures d'énergie et d'eau, relevés de compteurs et tableau de bord.
 
 **Démo en ligne :** https://walidbz-tech.github.io/lkre/ (mode démo, données stockées dans votre navigateur)
 
 ## Fonctionnalités
 
 - **Biens** : liste filtrable (type, statut loué/vacant), fiche détaillée (locataire actuel, historique des contrats, paiements, factures, relevés). Suppression bloquée si un contrat actif est lié.
-- **Familles** : membres et part de chacun dans chaque bien, en pourcentage ou en fraction. Loyers répartis selon les parts, charges non payées par le locataire partagées à égalité, cumul net par membre, par bien et par période.
+- **Personnes** : identifiées par leur pièce d'identité et choisies comme bénéficiaires sur chaque bien, avec une part en pourcentage ou en fraction. Loyers répartis selon les parts, charges non payées par le locataire partagées à égalité, cumul net par personne, par bien et par période.
 - **Locataires** : fiche avec contrats, historique des paiements et solde dû.
 - **Contrats** : formulaire en sections (bien, locataires, dates, conditions financières, fréquence et jour d'échéance, contrat en PDF/image, relevés d'entrée). Chevauchement de contrats interdit sur un même bien. Révision du loyer, fin de contrat avec relevés de sortie, régénération de l'échéancier.
 - **Loyers** : échéances générées automatiquement (mensuel, trimestriel, semestriel, annuel ; jour 31 → dernier jour du mois), paiements multiples par échéance, statuts payé / partiel / impayé / en retard, report d'un excédent sur les échéances suivantes, quittance ou reçu imprimable.

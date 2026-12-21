@@ -20,7 +20,7 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { href: "/tableau-de-bord", label: "Tableau de bord", icon: LayoutDashboardIcon },
   { href: "/biens", label: "Biens", icon: Building2Icon },
-  { href: "/familles", label: "Familles", icon: UsersRoundIcon },
+  { href: "/personnes", label: "Personnes", icon: UsersRoundIcon },
   { href: "/locataires", label: "Locataires", icon: UsersIcon },
   { href: "/contrats", label: "Contrats", icon: FileSignatureIcon },
   { href: "/loyers", label: "Loyers", icon: WalletIcon },

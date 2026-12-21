@@ -2,12 +2,13 @@ import { isSettled, planDueSync } from "@/lib/business/dues"
 import {
   distributeCharge,
   distributeRent,
-  isFamilyInUse,
-  isMemberInUse,
+  findIdNumberOwner,
   isOwnerCharge,
+  isPersonInUse,
+  personName,
   redistribute,
   undistributed,
-} from "@/lib/business/families"
+} from "@/lib/business/persons"
 import { computeLeaseStatus } from "@/lib/business/leases"
 import { allocatePayment, enrichDues, paymentsByDue, sumAmounts } from "@/lib/business/payments"
 import { addMonthsISO } from "@/lib/business/dates"
@@ -269,7 +270,7 @@ export function recordPaymentOps(data: UserData, draft: PaymentDraft, spillOver:
   }))
 }
 
-/** Modifie un paiement ; sa répartition garde les membres et les parts d'origine. */
+/** Modifie un paiement ; sa répartition garde les personnes et les parts d'origine. */
 export function updatePaymentOps(data: UserData, paymentId: string, patch: Partial<NewEntity<"payments">>): BatchOp[] {
   const current = data.payments.find((payment) => payment.id === paymentId)
   if (!current) return []
@@ -284,8 +285,8 @@ export function updatePaymentOps(data: UserData, paymentId: string, patch: Parti
 /**
  * Crée ou modifie une facture et sa répartition. Une facture est répartie
  * quand elle devient une charge du propriétaire ou change de bien ; ensuite,
- * elle garde ses membres d'origine. Une charge antérieure au lien avec la
- * famille reste non répartie (voir `distributeHistoryOps`).
+ * elle garde ses personnes d'origine. Une charge antérieure à l'ajout de
+ * bénéficiaires reste non répartie (voir `distributeHistoryOps`).
  */
 export function saveBillOps(data: UserData, input: NewEntity<"utilityBills">, billId: string): BatchOp[] {
   const current = data.utilityBills.find((bill) => bill.id === billId)
@@ -307,15 +308,11 @@ export function saveBillOps(data: UserData, input: NewEntity<"utilityBills">, bi
 }
 
 /* ------------------------------------------------------------------ */
-/* Biens et familles                                                   */
+/* Biens et personnes                                                  */
 /* ------------------------------------------------------------------ */
 
 /** Répartit les opérations d'un bien qui ne le sont pas encore, sans toucher aux autres. */
-function distributeHistoryOps(
-  data: UserData,
-  propertyId: string,
-  property: Pick<Property, "familyId" | "shares">
-): BatchOp[] {
+function distributeHistoryOps(data: UserData, propertyId: string, property: Pick<Property, "shares">): BatchOp[] {
   const { payments, bills } = undistributed(data, propertyId)
   return [
     ...payments.map<BatchOp>((payment) => ({
@@ -341,32 +338,36 @@ export function savePropertyOps(
   withHistory: boolean
 ): BatchOp[] {
   const exists = data.properties.some((property) => property.id === propertyId)
-  const payload = { ...input, familyId: input.familyId ?? "", shares: input.familyId ? (input.shares ?? []) : [] }
+  const payload = { ...input, shares: input.shares ?? [] }
   return [
     exists
       ? { op: "update", collection: "properties", id: propertyId, patch: payload }
       : { op: "create", collection: "properties", id: propertyId, data: payload },
-    ...(withHistory && payload.familyId ? distributeHistoryOps(data, propertyId, payload) : []),
+    ...(withHistory && payload.shares.length ? distributeHistoryOps(data, propertyId, payload) : []),
   ]
 }
 
-export const MEMBER_IN_USE_MESSAGE =
-  "Ce membre a une part dans un bien ou un historique. Mettez sa part à 0 pour l'exclure de la suite."
-export const FAMILY_IN_USE_MESSAGE = "Cette famille est reliée à un bien ou a un historique de répartition."
+export const PERSON_IN_USE_MESSAGE = "Cette personne bénéficie d'un bien ou a un historique de répartition."
 
-export function saveFamilyOps(data: UserData, input: NewEntity<"families">, familyId: string): BatchOp[] {
-  const current = data.families.find((family) => family.id === familyId)
-  if (!current) return [{ op: "create", collection: "families", id: familyId, data: input }]
-  const kept = new Set(input.members.map((member) => member.id))
-  if (current.members.some((member) => !kept.has(member.id) && isMemberInUse(data, familyId, member.id))) {
-    throw new DataError(MEMBER_IN_USE_MESSAGE, 409, "member_in_use")
-  }
-  return [{ op: "update", collection: "families", id: familyId, patch: input }]
+/** Message si le numéro appartient déjà à une autre personne (`PER-11`). */
+export function idNumberConflict(data: UserData, idNumber: string, personId: string): string | null {
+  const owner = findIdNumberOwner(data.persons, idNumber, personId)
+  return owner ? `Ce numéro de pièce d'identité est déjà celui de ${personName(owner)}.` : null
 }
 
-export function deleteFamilyOps(data: UserData, familyId: string): BatchOp[] {
-  if (isFamilyInUse(data, familyId)) throw new DataError(FAMILY_IN_USE_MESSAGE, 409, "family_in_use")
-  return [{ op: "remove", collection: "families", id: familyId }]
+export function savePersonOps(data: UserData, input: NewEntity<"persons">, personId: string): BatchOp[] {
+  const conflict = idNumberConflict(data, input.idNumber, personId)
+  if (conflict) throw new DataError(conflict, 409, "id_number_taken")
+  return [
+    data.persons.some((person) => person.id === personId)
+      ? { op: "update", collection: "persons", id: personId, patch: input }
+      : { op: "create", collection: "persons", id: personId, data: input },
+  ]
+}
+
+export function deletePersonOps(data: UserData, personId: string): BatchOp[] {
+  if (isPersonInUse(data, personId)) throw new DataError(PERSON_IN_USE_MESSAGE, 409, "person_in_use")
+  return [{ op: "remove", collection: "persons", id: personId }]
 }
 
 /* ------------------------------------------------------------------ */
@@ -384,7 +385,7 @@ const DATE_KEYS = new Set([
   "issueDate",
   "paidDate",
 ])
-const ID_KEYS = new Set(["id", "propertyId", "leaseId", "tenantId", "rentDueId", "familyId", "memberId"])
+const ID_KEYS = new Set(["id", "propertyId", "leaseId", "tenantId", "rentDueId", "personId"])
 
 function monthsBetween(from: string, to: string): number {
   return (Number(to.slice(0, 4)) - Number(from.slice(0, 4))) * 12 + Number(to.slice(5, 7)) - Number(from.slice(5, 7))
@@ -425,7 +426,7 @@ export function prepareDemoData(
   for (const collection of COLLECTIONS) {
     ;(data[collection] as unknown[]) = ((example[collection] ?? []) as unknown[]).map((item) => transform(item))
   }
-  // L'historique des biens reliés à une famille est réparti, comme dans l'application.
+  // L'historique des biens ayant des bénéficiaires est réparti, comme dans l'application.
   for (const property of data.properties) {
     for (const payment of data.payments) {
       if (payment.propertyId === property.id) payment.distribution = distributeRent(property, payment.amount)

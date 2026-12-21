@@ -19,7 +19,7 @@ Chaque règle porte un identifiant stable (ex. `ECH-03`) à citer dans les ticke
 11. [Quittances et reçus](#11-quittances-et-reçus)
 12. [Factures](#12-factures)
 13. [Relevés de compteurs](#13-relevés-de-compteurs)
-14. [Familles et répartition](#14-familles-et-répartition)
+14. [Personnes et répartition](#14-personnes-et-répartition)
 15. [Tableau de bord](#15-tableau-de-bord)
 16. [Import, export et démo](#16-import-export-et-démo)
 17. [Architecture technique](#17-architecture-technique)
@@ -27,40 +27,41 @@ Chaque règle porte un identifiant stable (ex. `ECH-03`) à citer dans les ticke
 
 ## 1. Présentation
 
-LKRE est une application de gestion locative pour propriétaires particuliers. Un utilisateur y gère ses biens, les familles qui les possèdent, ses locataires, contrats, loyers, factures d'énergie et d'eau, et relevés de compteurs.
+LKRE est une application de gestion locative pour propriétaires particuliers. Un utilisateur y gère ses biens, les personnes qui en bénéficient, ses locataires, contrats, loyers, factures d'énergie et d'eau, et relevés de compteurs.
 
 Le parcours type : créer un bien et un locataire → les lier par un contrat → l'échéancier est généré → enregistrer les paiements → éditer les quittances → suivre le tout sur le tableau de bord.
 
-| Écran                  | Route                                                                              | Rôle                              |
-| ---------------------- | ---------------------------------------------------------------------------------- | --------------------------------- |
-| Connexion, inscription | `/connexion`, `/inscription`                                                       | Pages publiques                   |
-| Tableau de bord        | `/tableau-de-bord`                                                                 | Indicateurs, graphiques, retards  |
-| Biens                  | `/biens`, `/biens/detail?id=`                                                      | Liste et fiche                    |
-| Familles               | `/familles`, `/familles/detail?id=`                                                | Membres et part cumulée de chacun |
-| Locataires             | `/locataires`, `/locataires/detail?id=`                                            | Liste et fiche                    |
-| Contrats               | `/contrats`, `/contrats/nouveau`, `/contrats/modifier?id=`, `/contrats/detail?id=` | Cycle de vie du contrat           |
-| Loyers                 | `/loyers`                                                                          | Échéances et paiements            |
-| Quittance              | `/quittance?id=` (id de l'échéance)                                                | Document imprimable               |
-| Factures               | `/factures`                                                                        | Énergie et eau                    |
-| Relevés                | `/releves`                                                                         | Index et consommations            |
-| Paramètres             | `/parametres`                                                                      | Compte, thème, sauvegarde, démo   |
+| Écran                  | Route                                                                              | Rôle                                    |
+| ---------------------- | ---------------------------------------------------------------------------------- | --------------------------------------- |
+| Connexion, inscription | `/connexion`, `/inscription`                                                       | Pages publiques                         |
+| Tableau de bord        | `/tableau-de-bord`                                                                 | Indicateurs, graphiques, retards        |
+| Biens                  | `/biens`, `/biens/detail?id=`                                                      | Liste et fiche                          |
+| Personnes              | `/personnes`, `/personnes/detail?id=`                                              | Bénéficiaires et part cumulée de chacun |
+| Locataires             | `/locataires`, `/locataires/detail?id=`                                            | Liste et fiche                          |
+| Contrats               | `/contrats`, `/contrats/nouveau`, `/contrats/modifier?id=`, `/contrats/detail?id=` | Cycle de vie du contrat                 |
+| Loyers                 | `/loyers`                                                                          | Échéances et paiements                  |
+| Quittance              | `/quittance?id=` (id de l'échéance)                                                | Document imprimable                     |
+| Factures               | `/factures`                                                                        | Énergie et eau                          |
+| Relevés                | `/releves`                                                                         | Index et consommations                  |
+| Paramètres             | `/parametres`                                                                      | Compte, thème, sauvegarde, démo         |
 
 ## 2. Glossaire
 
-| Terme       | Dans le code   | Définition                                                         |
-| ----------- | -------------- | ------------------------------------------------------------------ |
-| Bien        | `Property`     | Logement ou local mis en location                                  |
-| Contrat     | `Lease`        | Lie un bien à un ou plusieurs locataires sur une durée             |
-| Échéance    | `RentDue`      | Somme due pour une période du contrat                              |
-| Paiement    | `Payment`      | Règlement rattaché à une échéance                                  |
-| Révision    | `RentRevision` | Changement de loyer ou de charges à une date d'effet               |
-| Facture     | `UtilityBill`  | Facture d'énergie ou d'eau d'un bien                               |
-| Relevé      | `MeterReading` | Index d'un compteur à une date                                     |
-| Famille     | `Family`       | Personnes qui possèdent ensemble un ou plusieurs biens             |
-| Part        | `MemberShare`  | Fraction d'un bien détenue par un membre                           |
-| Répartition | `Distribution` | Partage enregistré d'un paiement ou d'une charge entre les membres |
-| HC / CC     | —              | Hors charges / charges comprises (loyer + charges)                 |
-| Solde       | `balance`      | Montant dû − montant payé ; négatif en cas de trop-perçu           |
+| Terme        | Dans le code    | Définition                                                               |
+| ------------ | --------------- | ------------------------------------------------------------------------ |
+| Bien         | `Property`      | Logement ou local mis en location                                        |
+| Contrat      | `Lease`         | Lie un bien à un ou plusieurs locataires sur une durée                   |
+| Échéance     | `RentDue`       | Somme due pour une période du contrat                                    |
+| Paiement     | `Payment`       | Règlement rattaché à une échéance                                        |
+| Révision     | `RentRevision`  | Changement de loyer ou de charges à une date d'effet                     |
+| Facture      | `UtilityBill`   | Facture d'énergie ou d'eau d'un bien                                     |
+| Relevé       | `MeterReading`  | Index d'un compteur à une date                                           |
+| Personne     | `Person`        | Personne pouvant bénéficier d'un ou plusieurs biens                      |
+| Bénéficiaire | —               | Personne ayant une part dans un bien                                     |
+| Part         | `PropertyShare` | Fraction d'un bien revenant à un bénéficiaire                            |
+| Répartition  | `Distribution`  | Partage enregistré d'un paiement ou d'une charge entre les bénéficiaires |
+| HC / CC      | —               | Hors charges / charges comprises (loyer + charges)                       |
+| Solde        | `balance`       | Montant dû − montant payé ; négatif en cas de trop-perçu                 |
 
 ## 3. Modèle de données
 
@@ -68,8 +69,8 @@ Le parcours type : créer un bien et un locataire → les lier par un contrat �
 erDiagram
   USER ||--o{ PROPERTY : "possède"
   USER ||--o{ TENANT : "possède"
-  USER ||--o{ FAMILY : "possède"
-  FAMILY |o--o{ PROPERTY : "détient"
+  USER ||--o{ PERSON : "possède"
+  PERSON }o--o{ PROPERTY : "bénéficie de"
   PROPERTY ||--o{ LEASE : "loué par"
   TENANT }|--o{ LEASE : "signe"
   LEASE ||--o{ RENT_DUE : "génère"
@@ -95,15 +96,16 @@ Toutes les entités portent `id`, `userId`, `createdAt` et `updatedAt`, gérés 
 | `defaultRent`, `defaultCharges` | Montants ≥ 0, préremplissent les contrats                                                                                                          |
 | `purchasePrice`                 | Facultatif, informatif                                                                                                                             |
 | `notes`                         | 2 000 caractères max                                                                                                                               |
-| `familyId`, `shares`            | Facultatifs : famille, et part de chaque membre telle que saisie (total exact de 100 %)                                                            |
+| `shares`                        | Facultatif : bénéficiaires et part de chacun telle que saisie (total exact de 100 %)                                                               |
 
-### Famille
+### Personne
 
-| Champ     | Contrainte                                                                                                  |
-| --------- | ----------------------------------------------------------------------------------------------------------- |
-| `name`    | Requis, 120 caractères max                                                                                  |
-| `members` | Au moins un : `firstName` et `lastName` requis (80 caractères max), `gender` (`homme`, `femme`), informatif |
-| `notes`   | 2 000 caractères max                                                                                        |
+| Champ                   | Contrainte                                                                                                                      |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `firstName`, `lastName` | Requis, 80 caractères max                                                                                                       |
+| `gender`                | `homme` ou `femme`, informatif                                                                                                  |
+| `idNumber`              | Numéro de pièce d'identité, requis et unique, 60 caractères max ; vide seulement pour une personne issue d'une ancienne famille |
+| `notes`                 | 2 200 caractères max                                                                                                            |
 
 ### Locataire
 
@@ -140,7 +142,7 @@ Toutes les entités portent `id`, `userId`, `createdAt` et `updatedAt`, gérés 
 | Facture  | `propertyId`, `leaseId`, `category` (`energy`, `water`), `provider` requis, `invoiceNumber`, période, `issueDate`, `dueDate`, `amount` ≥ 0, `status` (`à payer`, `payée`), `paidDate`, `paidBy` (`propriétaire`, `locataire`), `file` |
 | Relevé   | `propertyId`, `leaseId`, `type` (`electricity`, `gas`, `water`), `date`, `index` ≥ 0, `unit`, `context` (`entrée`, `sortie`, `périodique`)                                                                                            |
 
-Un paiement ou une facture réparti porte aussi `distribution` : la famille, puis la part et le montant de chaque membre.
+Un paiement ou une facture réparti porte aussi `distribution` : la part et le montant de chaque bénéficiaire.
 
 ## 4. Règles transverses
 
@@ -173,14 +175,14 @@ Sources : `lib/schemas.ts`, `lib/auth/`, `app/api/auth/`, `proxy.ts`, `component
 
 ## 6. Biens
 
-| ID       | Règle                                                                                                                                                                                                                                              |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `BIE-01` | Un bien est **loué** s'il a un contrat actif aujourd'hui, sinon **vacant**. Un contrat à venir ne suffit pas.                                                                                                                                      |
-| `BIE-02` | Le loyer affiché est celui du contrat actif (CC), sinon loyer + charges par défaut.                                                                                                                                                                |
-| `BIE-03` | Modifier le loyer par défaut ne change pas les contrats existants.                                                                                                                                                                                 |
-| `BIE-04` | La suppression est **bloquée** si le bien a un contrat actif.                                                                                                                                                                                      |
-| `BIE-05` | Sinon, la suppression est définitive et entraîne celle des contrats (terminés **et à venir**), échéances, paiements, factures et relevés du bien. Les locataires et la famille sont conservés, mais les montants répartis sont retirés des cumuls. |
-| `BIE-06` | « Impayés » sur la fiche = somme des soldes des échéances en retard. « Total encaissé » = tous les paiements du bien.                                                                                                                              |
+| ID       | Règle                                                                                                                                                                                                                                                 |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BIE-01` | Un bien est **loué** s'il a un contrat actif aujourd'hui, sinon **vacant**. Un contrat à venir ne suffit pas.                                                                                                                                         |
+| `BIE-02` | Le loyer affiché est celui du contrat actif (CC), sinon loyer + charges par défaut.                                                                                                                                                                   |
+| `BIE-03` | Modifier le loyer par défaut ne change pas les contrats existants.                                                                                                                                                                                    |
+| `BIE-04` | La suppression est **bloquée** si le bien a un contrat actif.                                                                                                                                                                                         |
+| `BIE-05` | Sinon, la suppression est définitive et entraîne celle des contrats (terminés **et à venir**), échéances, paiements, factures et relevés du bien. Les locataires et les personnes sont conservés, mais les montants répartis sont retirés des cumuls. |
+| `BIE-06` | « Impayés » sur la fiche = somme des soldes des échéances en retard. « Total encaissé » = tous les paiements du bien.                                                                                                                                 |
 
 Sources : `lib/business/leases.ts`, `deletePropertyOps`, `components/properties/`.
 
@@ -226,12 +228,12 @@ Sources : `lib/business/tenants.ts`, `components/tenants/`.
 
 ### Fin et suppression
 
-| ID       | Règle                                                                                                                                                                                                                                   |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `CTR-11` | « Terminer » fixe la date de sortie (≥ début, aujourd'hui par défaut), supprime les échéances postérieures sans paiement et enregistre les relevés de sortie saisis.                                                                    |
-| `CTR-12` | Une date de sortie future est acceptée : le contrat reste actif jusqu'à cette date.                                                                                                                                                     |
-| `CTR-13` | L'action n'est plus disponible sur un contrat déjà terminé.                                                                                                                                                                             |
-| `CTR-14` | Supprimer un contrat supprime ses échéances **et ses paiements**, donc aussi leurs montants dans les cumuls de la famille. Les relevés et factures sont conservés mais détachés. Pour garder l'historique, il faut terminer le contrat. |
+| ID       | Règle                                                                                                                                                                                                                                       |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CTR-11` | « Terminer » fixe la date de sortie (≥ début, aujourd'hui par défaut), supprime les échéances postérieures sans paiement et enregistre les relevés de sortie saisis.                                                                        |
+| `CTR-12` | Une date de sortie future est acceptée : le contrat reste actif jusqu'à cette date.                                                                                                                                                         |
+| `CTR-13` | L'action n'est plus disponible sur un contrat déjà terminé.                                                                                                                                                                                 |
+| `CTR-14` | Supprimer un contrat supprime ses échéances **et ses paiements**, donc aussi leurs montants dans les cumuls des bénéficiaires. Les relevés et factures sont conservés mais détachés. Pour garder l'historique, il faut terminer le contrat. |
 
 Sources : `lib/business/leases.ts`, `lib/data/operations.ts`, `components/leases/`.
 
@@ -341,29 +343,27 @@ Un seul compteur par type et par bien est pris en charge. Les relevés ne sont p
 
 Sources : `lib/business/meters.ts`, `components/readings/`.
 
-## 14. Familles et répartition
+## 14. Personnes et répartition
 
-| ID       | Règle                                                                                                                                                                                                                                                |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `FAM-01` | Une famille a un nom et au moins un membre. Chaque membre a un prénom, un nom et un sexe, sans effet sur les calculs.                                                                                                                                |
-| `FAM-02` | Un bien est relié à une famille au plus. Sans famille, rien n'est réparti.                                                                                                                                                                           |
-| `FAM-03` | Les parts sont définies **pour chaque bien** : un membre peut avoir des parts différentes d'un bien à l'autre.                                                                                                                                       |
-| `FAM-04` | Une part se saisit en pourcentage (`40`, `40 %`, `33,33 %`, 2 décimales max) ou en fraction d'entiers (`1/3`). Les deux formes se mélangent.                                                                                                         |
-| `FAM-05` | Une part va de 0 à 100 %. Elle est conservée telle que saisie et calculée exactement, sans arrondi. Un champ vide vaut 0.                                                                                                                            |
-| `FAM-06` | Le total des parts d'un bien doit être **exactement** 100 % : trois fois `33,33 %` est refusé, trois fois `1/3` est accepté.                                                                                                                         |
-| `FAM-07` | Chaque paiement, charges comprises, est réparti selon les parts en vigueur à son enregistrement. Un report d'excédent répartit chaque paiement créé.                                                                                                 |
-| `FAM-08` | Une facture **payée par le propriétaire** est partagée **à égalité** entre les membres ayant une part supérieure à 0 dans le bien. Les autres factures ne sont pas réparties.                                                                        |
-| `FAM-09` | Les montants sont arrondis au centime inférieur ; les centimes restants vont aux plus forts restes puis, à égalité, dans l'ordre des membres. La somme est toujours exacte.                                                                          |
-| `FAM-10` | Une répartition est acquise : changer les parts ou la famille d'un bien ne vaut que pour la suite.                                                                                                                                                   |
-| `FAM-11` | Modifier un montant le répartit à nouveau avec les membres et parts d'origine. Supprimer l'opération, ou repasser la facture à « à payer » ou « locataire », retire la répartition. Changer le bien d'une facture la répartit selon le nouveau bien. |
-| `FAM-12` | Net d'un membre = ses loyers − ses charges. Il peut être négatif.                                                                                                                                                                                    |
-| `FAM-13` | Les cumuls se filtrent par période, selon la date de paiement du loyer ou de la facture.                                                                                                                                                             |
-| `FAM-14` | Un membre ayant une part dans un bien ou un historique ne peut pas être supprimé. Pour l'exclure de la suite, mettre sa part à 0.                                                                                                                    |
-| `FAM-15` | Une famille reliée à un bien ou ayant un historique ne peut pas être supprimée.                                                                                                                                                                      |
+| ID       | Règle                                                                                                                                                                                                                                                                                                                             |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PER-01` | Une personne a un prénom, un nom, un sexe (sans effet sur les calculs), un numéro de pièce d'identité et des notes facultatives. Elle existe indépendamment des biens.                                                                                                                                                            |
+| `PER-02` | Un bien a zéro, un ou plusieurs **bénéficiaires**, chacun une seule fois. Sans bénéficiaire, rien n'est réparti.                                                                                                                                                                                                                  |
+| `PER-03` | Chaque bénéficiaire a une part **supérieure à 0**, définie bien par bien. Pour exclure une personne, on la retire du bien.                                                                                                                                                                                                        |
+| `PER-04` | Une part se saisit en pourcentage (`40`, `40 %`, `33,33 %`, 2 décimales max) ou en fraction d'entiers (`1/3`). Elle est conservée telle que saisie et calculée exactement. Le total est **exactement** 100 % : trois fois `33,33 %` est refusé, trois fois `1/3` est accepté.                                                     |
+| `PER-05` | Chaque paiement, charges comprises, est réparti selon les parts en vigueur à son enregistrement. Un report d'excédent répartit chaque paiement créé.                                                                                                                                                                              |
+| `PER-06` | Une facture **payée par le propriétaire** est partagée **à égalité** entre les bénéficiaires du bien, quelles que soient leurs parts. Les autres factures ne sont pas réparties.                                                                                                                                                  |
+| `PER-07` | Les montants sont arrondis au centime inférieur ; les centimes restants vont aux plus forts restes puis, à égalité, dans l'ordre des bénéficiaires. La somme est toujours exacte.                                                                                                                                                 |
+| `PER-08` | Une répartition est acquise : changer les bénéficiaires ou les parts ne vaut que pour la suite. Corriger un montant garde les personnes et parts d'origine. Supprimer l'opération, ou repasser la facture à « à payer » ou « locataire », retire la répartition. Changer le bien d'une facture la répartit selon le nouveau bien. |
+| `PER-09` | Les cumuls sont calculés **par personne, tous biens confondus** : loyers, charges et net (loyers − charges, parfois négatif), au total, par bien et par période (date de paiement du loyer ou de la facture).                                                                                                                     |
+| `PER-10` | Une personne bénéficiaire d'un bien ou figurant dans une répartition ne peut pas être supprimée.                                                                                                                                                                                                                                  |
+| `PER-11` | Le numéro de pièce d'identité identifie la personne : obligatoire et unique, sans tenir compte des majuscules, espaces et tirets. Deux personnes peuvent avoir les mêmes nom et prénom.                                                                                                                                           |
 
-**Historique** : les opérations enregistrées avant le lien avec une famille ne sont pas réparties, même si on les modifie. La case « Répartir aussi l'historique » du formulaire du bien les répartit selon les parts saisies ; elle est proposée tant qu'il en reste et ne touche jamais une répartition existante.
+**Historique** : les opérations enregistrées avant l'ajout de bénéficiaires ne sont pas réparties, même si on les modifie. La case « Répartir aussi l'historique » du formulaire du bien les répartit selon les parts saisies ; elle est proposée tant qu'il en reste et ne touche jamais une répartition existante.
 
-Sources : `lib/business/shares.ts`, `lib/business/families.ts`, `lib/data/operations.ts`, `components/families/`. Décisions : [spec 002](specs/002-familles/spec.md).
+**Anciennes familles** : les règles `FAM-01` à `FAM-15` ([spec 002](specs/002-familles/spec.md)) sont supprimées. À la lecture et à l'import, chaque membre d'une famille devient une personne, avec ses parts et ses montants déjà répartis ; le nom et les notes de la famille passent dans ses notes. Son numéro reste « à compléter » et sera demandé à sa prochaine modification.
+
+Sources : `lib/business/shares.ts`, `lib/business/persons.ts`, `lib/data/migrate.ts`, `lib/data/operations.ts`, `components/persons/`. Décisions : [spec 003](specs/003-personnes/spec.md).
 
 ## 15. Tableau de bord
 
@@ -397,15 +397,15 @@ Source : `lib/business/dashboard.ts`.
 
 ## 16. Import, export et démo
 
-| ID       | Règle                                                                                                                                               |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DON-01` | L'export JSON contient toutes les données de l'utilisateur, pièces jointes comprises, mais ni compte ni mot de passe.                               |
-| `DON-02` | L'import **remplace** toutes les données. Un fichier invalide est refusé en entier.                                                                 |
-| `DON-03` | Les données importées sont attribuées à l'utilisateur connecté, quel que soit le `userId` du fichier.                                               |
-| `DON-04` | Un identifiant déjà utilisé par un autre compte de la même base fait échouer l'import.                                                              |
-| `DON-05` | L'import ne régénère pas les échéances : utiliser « Mettre à jour les échéances ».                                                                  |
-| `DON-06` | La démo remplace les données actuelles par 2 biens, 1 famille, 2 locataires et 1 contrat avec historique, aux dates décalées vers le mois en cours. |
-| `DON-07` | « Effacer toutes mes données » conserve le compte.                                                                                                  |
+| ID       | Règle                                                                                                                                                 |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DON-01` | L'export JSON contient toutes les données de l'utilisateur, pièces jointes comprises, mais ni compte ni mot de passe.                                 |
+| `DON-02` | L'import **remplace** toutes les données. Un fichier invalide est refusé en entier.                                                                   |
+| `DON-03` | Les données importées sont attribuées à l'utilisateur connecté, quel que soit le `userId` du fichier.                                                 |
+| `DON-04` | Un identifiant déjà utilisé par un autre compte de la même base fait échouer l'import.                                                                |
+| `DON-05` | L'import ne régénère pas les échéances : utiliser « Mettre à jour les échéances ».                                                                    |
+| `DON-06` | La démo remplace les données actuelles par 2 biens, 3 personnes, 2 locataires et 1 contrat avec historique, aux dates décalées vers le mois en cours. |
+| `DON-07` | « Effacer toutes mes données » conserve le compte.                                                                                                    |
 
 Sources : `components/settings/settings-page.tsx`, `replaceUserData`, `prepareDemoData`.
 
@@ -438,22 +438,23 @@ Sources : `components/settings/settings-page.tsx`, `replaceUserData`, `prepareDe
 | `GET`, `POST /api/data/{collection}`                 | Liste, création                                       |
 | `GET`, `PATCH`, `DELETE /api/data/{collection}/{id}` | Lecture, modification, suppression                    |
 
-Collections : `families`, `properties`, `tenants`, `leases`, `rentDues`, `payments`, `utilityBills`, `meterReadings`.
+Collections : `persons`, `properties`, `tenants`, `leases`, `rentDues`, `payments`, `utilityBills`, `meterReadings`.
 
 Erreurs au format `{ error, code }` : `400` requête invalide, `401` session ou identifiants, `404` introuvable, `409` conflit, `422` données invalides. Le code `507` (stockage plein) est propre au mode `local`.
 
 ### Où modifier une règle
 
-| Sujet                                   | Fichier                                              | Tests                                            |
-| --------------------------------------- | ---------------------------------------------------- | ------------------------------------------------ |
-| Champs et validations                   | `lib/schemas.ts`                                     | `tests/db-core.test.ts`                          |
-| Échéancier                              | `lib/business/dues.ts`                               | `tests/dues.test.ts`, `tests/paid-dues.test.ts`  |
-| Contrats, occupation, révisions         | `lib/business/leases.ts`                             | `tests/leases-meters.test.ts`                    |
-| Consommations                           | `lib/business/meters.ts`                             | `tests/leases-meters.test.ts`                    |
-| Statuts et répartition des paiements    | `lib/business/payments.ts`                           | `tests/payments.test.ts`                         |
-| Indicateurs                             | `lib/business/dashboard.ts`                          | `tests/dashboard.test.ts`                        |
-| Parts, répartition et cumuls            | `lib/business/shares.ts`, `lib/business/families.ts` | `tests/shares.test.ts`, `tests/families.test.ts` |
-| Suppressions en cascade, actions métier | `lib/data/operations.ts`                             | `tests/demo-data.test.ts` (démo)                 |
+| Sujet                                   | Fichier                                             | Tests                                           |
+| --------------------------------------- | --------------------------------------------------- | ----------------------------------------------- |
+| Champs et validations                   | `lib/schemas.ts`                                    | `tests/db-core.test.ts`                         |
+| Échéancier                              | `lib/business/dues.ts`                              | `tests/dues.test.ts`, `tests/paid-dues.test.ts` |
+| Contrats, occupation, révisions         | `lib/business/leases.ts`                            | `tests/leases-meters.test.ts`                   |
+| Consommations                           | `lib/business/meters.ts`                            | `tests/leases-meters.test.ts`                   |
+| Statuts et répartition des paiements    | `lib/business/payments.ts`                          | `tests/payments.test.ts`                        |
+| Indicateurs                             | `lib/business/dashboard.ts`                         | `tests/dashboard.test.ts`                       |
+| Parts, répartition et cumuls            | `lib/business/shares.ts`, `lib/business/persons.ts` | `tests/shares.test.ts`, `tests/persons.test.ts` |
+| Conversion des anciennes familles       | `lib/data/migrate.ts`                               | `tests/migrate.test.ts`                         |
+| Suppressions en cascade, actions métier | `lib/data/operations.ts`                            | `tests/demo-data.test.ts` (démo)                |
 
 ## 18. Limites connues et points d'attention
 
@@ -473,12 +474,13 @@ Comportements constatés dans le code actuel, dont certains sont probablement in
 
 ### Contrôles et intégrité
 
-| ID         | Constat                                                                                                                                                                                                                                                                                                                                   | Conséquence                                                                    |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `LIM-09` ✔ | Chevauchement (`CTR-03`), ordre des dates (`CTR-02`, `FAC-02`), date de paiement obligatoire (`FAC-03`), verrouillage de la fréquence (`CTR-15`), total des parts (`FAM-06`) et existence des éléments liés ne sont pas vérifiés par l'API. Les blocages de suppression (`BIE-04`, `LOC-05`, `FAM-14`, `FAM-15`) ne le sont pas non plus. | Un appel direct à l'API ou un import peut créer des données incohérentes.      |
-| `LIM-10`   | « Terminer » ne contrôle pas le chevauchement et accepte une date postérieure à la fin prévue.                                                                                                                                                                                                                                            | Prolonger ainsi un contrat peut empiéter sur le suivant.                       |
-| `LIM-11`   | Changer le bien d'une facture ou d'un relevé conserve l'ancien contrat rattaché.                                                                                                                                                                                                                                                          | Le rattachement devient incohérent.                                            |
-| `LIM-12` ✔ | À la lecture de la base, les enregistrements invalides sont ignorés sans avertissement, puis perdus à l'écriture suivante.                                                                                                                                                                                                                | Sauvegarder `data/db.json` avant de durcir un schéma ou de l'éditer à la main. |
+| ID         | Constat                                                                                                                                                                                                                                                                                                                                                                | Conséquence                                                                    |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `LIM-09` ✔ | Chevauchement (`CTR-03`), ordre des dates (`CTR-02`, `FAC-02`), date de paiement obligatoire (`FAC-03`), verrouillage de la fréquence (`CTR-15`), total des parts (`PER-04`), numéro de pièce d'identité (`PER-11`) et existence des éléments liés ne sont pas vérifiés par l'API. Les blocages de suppression (`BIE-04`, `LOC-05`, `PER-10`) ne le sont pas non plus. | Un appel direct à l'API ou un import peut créer des données incohérentes.      |
+| `LIM-10`   | « Terminer » ne contrôle pas le chevauchement et accepte une date postérieure à la fin prévue.                                                                                                                                                                                                                                                                         | Prolonger ainsi un contrat peut empiéter sur le suivant.                       |
+| `LIM-11`   | Changer le bien d'une facture ou d'un relevé conserve l'ancien contrat rattaché.                                                                                                                                                                                                                                                                                       | Le rattachement devient incohérent.                                            |
+| `LIM-12` ✔ | À la lecture de la base, les enregistrements invalides sont ignorés sans avertissement, puis perdus à l'écriture suivante.                                                                                                                                                                                                                                             | Sauvegarder `data/db.json` avant de durcir un schéma ou de l'éditer à la main. |
+| `LIM-13`   | Une personne présente dans deux anciennes familles a deux fiches, et une seule peut porter son numéro de pièce d'identité.                                                                                                                                                                                                                                             | Son cumul reste séparé entre les deux fiches ; il n'existe pas de fusion.      |
 
 ### Périmètre
 

@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-import { isFullTotal, parseShare, SHARE_ERROR } from "@/lib/business/shares"
+import { isFullTotal, isPositiveShare, parseShare, SHARE_ERROR } from "@/lib/business/shares"
 
 /**
  * Schémas zod partagés entre le client, les routes API et les adaptateurs de
@@ -101,44 +101,50 @@ export const registerSchema = z
 export type RegisterInput = z.infer<typeof registerSchema>
 
 /* ------------------------------------------------------------------ */
-/* Familles et répartition                                             */
+/* Personnes et répartition                                            */
 /* ------------------------------------------------------------------ */
 
 export const GENDERS = ["homme", "femme"] as const
 export type Gender = (typeof GENDERS)[number]
 
-export const familyMemberSchema = z.object({
-  id: z.string().min(1),
+export const personInputSchema = z.object({
   firstName: text(80).min(1, { error: "Prénom requis" }),
   lastName: text(80).min(1, { error: "Nom requis" }),
   gender: z.enum(GENDERS, { error: "Sexe requis" }),
+  /** Vide seulement pour une personne issue d'une ancienne famille (`personFormSchema` l'exige). */
+  idNumber: text(60).default(""),
+  /** 2 000 caractères saisis, plus le nom de l'ancienne famille (120). */
+  notes: text(2200).default(""),
 })
-export type FamilyMember = z.infer<typeof familyMemberSchema>
+export const personSchema = baseEntitySchema.extend(personInputSchema.shape)
+export type Person = z.infer<typeof personSchema>
 
-export const familyInputSchema = z.object({
-  name: text(120).min(1, { error: "Nom requis" }),
-  members: z.array(familyMemberSchema).min(1, { error: "Au moins un membre" }),
-  notes: text(2000).default(""),
+export const personFormSchema = personInputSchema.extend({
+  idNumber: text(60).regex(/[\p{L}\p{N}]/u, { error: "Numéro de pièce d'identité requis" }),
 })
-export type FamilyInput = z.input<typeof familyInputSchema>
-export const familySchema = baseEntitySchema.extend(familyInputSchema.shape)
-export type Family = z.infer<typeof familySchema>
+export type PersonFormInput = z.input<typeof personFormSchema>
 
-/** Part d'un membre, conservée telle que saisie (« 1/3 », « 40 % »). Vide = 0. */
-export const memberShareSchema = z.object({
-  memberId: z.string().min(1),
+/** Bénéficiaire d'un bien et sa part, conservée telle que saisie (« 1/3 », « 40 % »). */
+export const propertyShareSchema = z.object({
+  personId: z.string().min(1),
   share: z
     .string()
     .trim()
-    .transform((value) => value || "0")
-    .refine((value) => parseShare(value) !== null, { error: SHARE_ERROR }),
+    .superRefine((value, context) => {
+      if (value && !parseShare(value)) context.addIssue({ code: "custom", message: SHARE_ERROR })
+      else if (!isPositiveShare(value)) {
+        context.addIssue({
+          code: "custom",
+          message: "Saisissez une part supérieure à 0, ou retirez cette personne.",
+        })
+      }
+    }),
 })
-export type MemberShare = z.infer<typeof memberShareSchema>
+export type PropertyShare = z.infer<typeof propertyShareSchema>
 
-/** Répartition acquise d'un paiement ou d'une facture entre les membres d'une famille. */
+/** Répartition acquise d'un paiement ou d'une facture entre des personnes. */
 export const distributionSchema = z.object({
-  familyId: z.string().min(1),
-  parts: z.array(z.object({ memberId: z.string().min(1), share: z.string(), amount: money })),
+  parts: z.array(z.object({ personId: z.string().min(1), share: z.string(), amount: money })),
 })
 export type Distribution = z.infer<typeof distributionSchema>
 
@@ -173,13 +179,24 @@ export const propertyInputSchema = z
     defaultCharges: money,
     purchasePrice: money.optional(),
     notes: text(2000).default(""),
-    /** Famille propriétaire ; vide = aucune. */
-    familyId: z.string().optional(),
-    shares: z.array(memberShareSchema).optional(),
+    /** Bénéficiaires et leur part ; vide = rien n'est réparti. */
+    shares: z.array(propertyShareSchema).optional(),
   })
-  .refine((property) => !property.familyId || isFullTotal((property.shares ?? []).map((item) => item.share)), {
-    error: "Le total des parts doit être de 100 %.",
-    path: ["shares"],
+  .superRefine(({ shares = [] }, context) => {
+    const seen = new Set<string>()
+    shares.forEach(({ personId }, index) => {
+      if (seen.has(personId)) {
+        context.addIssue({
+          code: "custom",
+          message: "Cette personne est déjà bénéficiaire de ce bien.",
+          path: ["shares", index, "share"],
+        })
+      }
+      seen.add(personId)
+    })
+    if (shares.length && !isFullTotal(shares.map((item) => item.share))) {
+      context.addIssue({ code: "custom", message: "Le total des parts doit être de 100 %.", path: ["shares"] })
+    }
   })
 export type PropertyInput = z.input<typeof propertyInputSchema>
 export const propertySchema = baseEntitySchema.extend(propertyInputSchema.shape)
@@ -374,7 +391,7 @@ export type UtilityBill = z.infer<typeof utilityBillSchema>
 /* ------------------------------------------------------------------ */
 
 export const COLLECTIONS = [
-  "families",
+  "persons",
   "properties",
   "tenants",
   "leases",
@@ -386,7 +403,7 @@ export const COLLECTIONS = [
 export type CollectionName = (typeof COLLECTIONS)[number]
 
 export interface EntityMap {
-  families: Family
+  persons: Person
   properties: Property
   tenants: Tenant
   leases: Lease
@@ -397,7 +414,7 @@ export interface EntityMap {
 }
 
 export const entitySchemas = {
-  families: familySchema,
+  persons: personSchema,
   properties: propertySchema,
   tenants: tenantSchema,
   leases: leaseSchema,
@@ -421,7 +438,7 @@ export interface Database extends UserData {
 }
 
 export const userDataSchema = z.object({
-  families: z.array(familySchema).default([]),
+  persons: z.array(personSchema).default([]),
   properties: z.array(propertySchema).default([]),
   tenants: z.array(tenantSchema).default([]),
   leases: z.array(leaseSchema).default([]),
@@ -433,7 +450,7 @@ export const userDataSchema = z.object({
 
 export function emptyUserData(): UserData {
   return {
-    families: [],
+    persons: [],
     properties: [],
     tenants: [],
     leases: [],

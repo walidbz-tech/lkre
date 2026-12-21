@@ -14,9 +14,10 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { useDataStore } from "@/components/data-provider"
 import { useBatch, useDb, useReplaceAll, useToday } from "@/hooks/use-data"
 import { STORAGE_MODE } from "@/lib/data/config"
+import { safeParseUserData } from "@/lib/data/db-core"
 import { prepareDemoData, syncAllDuesOps } from "@/lib/data/operations"
 import { formatFileSize } from "@/lib/format"
-import { emptyUserData, userDataSchema, type UserData } from "@/lib/schemas"
+import { emptyUserData, type UserData } from "@/lib/schemas"
 import demo from "@/data/db.example.json"
 
 type Pending = { kind: "demo" } | { kind: "clear" } | { kind: "import"; data: UserData; name: string }
@@ -59,7 +60,7 @@ export function SettingsPage() {
   const readImport = async (file: File) => {
     try {
       const raw: unknown = JSON.parse(await file.text())
-      const parsed = userDataSchema.safeParse(raw)
+      const parsed = safeParseUserData(raw)
       if (!parsed.success) {
         const issue = parsed.error.issues[0]
         throw new Error(`Format non reconnu (${issue?.path.join(".")}) : ${issue?.message}`)
@@ -86,7 +87,7 @@ export function SettingsPage() {
         const ops = syncAllDuesOps(prepared, today)
         if (ops.length) await batch.mutateAsync(ops)
         toast.success("Données de démonstration chargées", {
-          description: "2 biens, 1 famille, 2 locataires et 1 contrat avec son historique.",
+          description: "2 biens, 3 personnes, 2 locataires et 1 contrat avec son historique.",
         })
       } else if (pending.kind === "import") {
         await replaceAll.mutateAsync(pending.data)
@@ -171,8 +172,8 @@ export function SettingsPage() {
 
         <SectionCard title="Données de démonstration">
           <p className="mb-4 text-sm text-muted-foreground">
-            Chargez un exemple réaliste pour découvrir l&apos;application : 2 biens, 1 famille, 2 locataires, 1 contrat
-            avec paiements, factures et relevés. Vos données actuelles seront remplacées.
+            Chargez un exemple réaliste pour découvrir l&apos;application : 2 biens, 3 personnes, 2 locataires, 1
+            contrat avec paiements, factures et relevés. Vos données actuelles seront remplacées.
           </p>
           <Button variant="outline" onClick={() => setPending({ kind: "demo" })}>
             <SparklesIcon /> Charger des données de démo
@@ -181,7 +182,7 @@ export function SettingsPage() {
 
         <SectionCard title="Réinitialiser">
           <p className="mb-4 text-sm text-muted-foreground">
-            Supprime tous vos biens, familles, locataires, contrats, paiements, factures et relevés. Votre compte est
+            Supprime tous vos biens, personnes, locataires, contrats, paiements, factures et relevés. Votre compte est
             conservé.
           </p>
           <Button variant="destructive" onClick={() => setPending({ kind: "clear" })} disabled={total === 0}>
