@@ -13,7 +13,7 @@ import { BillStatusBadge, LeaseStatusBadge, PropertyStatusBadge } from "@/compon
 import { Button } from "@/components/ui/button"
 import { useLookups } from "@/hooks/use-lookups"
 import { billUrgency } from "@/lib/business/bills"
-import { memberName } from "@/lib/business/families"
+import { personLabel, personName } from "@/lib/business/persons"
 import { formatShare } from "@/lib/business/shares"
 import { computeConsumptions } from "@/lib/business/meters"
 import {
@@ -66,7 +66,6 @@ export function PropertyDetail() {
   if (!property || !view) return <NotFoundState what="Bien" href="/biens" label="Retour aux biens" />
 
   const { active } = view
-  const family = data.families.find((item) => item.id === property.familyId)
   const address = [
     property.address.street,
     property.address.complement,
@@ -173,26 +172,24 @@ export function PropertyDetail() {
           )}
         </SectionCard>
 
-        <SectionCard title="Famille">
-          {family ? (
-            <div className="space-y-3">
-              <Link href={`/familles/detail?id=${family.id}`} className="font-medium hover:underline">
-                {family.name}
-              </Link>
-              <ul className="space-y-1 text-sm">
-                {family.members.map((member) => (
-                  <li key={member.id} className="flex justify-between gap-3">
-                    <span>{memberName(member)}</span>
-                    <span className="tabular text-muted-foreground">
-                      {formatShare(property.shares?.find((item) => item.memberId === member.id)?.share ?? "0")}
-                    </span>
+        <SectionCard title="Bénéficiaires">
+          {property.shares?.length ? (
+            <ul className="space-y-2 text-sm">
+              {property.shares.map(({ personId, share }) => {
+                const person = data.persons.find((item) => item.id === personId)
+                return (
+                  <li key={personId} className="flex justify-between gap-3">
+                    <Link href={`/personnes/detail?id=${personId}`} className="min-w-0 break-words hover:underline">
+                      {person ? personLabel(person) : personName(undefined)}
+                    </Link>
+                    <span className="tabular shrink-0 text-muted-foreground">{formatShare(share)}</span>
                   </li>
-                ))}
-              </ul>
-            </div>
+                )
+              })}
+            </ul>
           ) : (
             <p className="text-sm text-muted-foreground">
-              Aucune famille. Modifiez le bien pour en choisir une et répartir ses loyers.
+              Aucun bénéficiaire. Modifiez le bien pour en ajouter et répartir ses loyers.
             </p>
           )}
         </SectionCard>

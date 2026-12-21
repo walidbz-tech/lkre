@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 import { describeShareTotal, formatShare, isFullTotal, parseShare, splitAmount } from "@/lib/business/shares"
 import { propertyInputSchema } from "@/lib/schemas"
 
-/** Spec 002 — docs/specs/002-familles/spec.md */
+/** Spec 002, règles reprises par la spec 003 (`PER-04`, `PER-07`) */
 
 const propertyWith = (shares: string[]) =>
   propertyInputSchema.safeParse({
@@ -16,8 +16,7 @@ const propertyWith = (shares: string[]) =>
     defaultRent: 800,
     defaultCharges: 50,
     notes: "",
-    familyId: "fam-1",
-    shares: shares.map((share, i) => ({ memberId: `m${i}`, share })),
+    shares: shares.map((share, i) => ({ personId: `p${i}`, share })),
   })
 
 describe("002 — saisie des parts", () => {

@@ -49,7 +49,7 @@ export function DeletePropertyDialog({
         active
           ? "Ce bien a un contrat actif. Terminez ou supprimez d'abord le contrat pour pouvoir supprimer le bien."
           : linked.length > 0
-            ? `Seront également supprimés : ${linked.join(", ")}.${distributed ? " Les parts réparties entre les membres de la famille seront aussi retirées de leurs cumuls." : ""} Cette action est définitive.`
+            ? `Seront également supprimés : ${linked.join(", ")}.${distributed ? " Les parts réparties entre les bénéficiaires seront aussi retirées de leurs cumuls." : ""} Cette action est définitive.`
             : "Cette action est définitive."
       }
       onConfirm={async () => {

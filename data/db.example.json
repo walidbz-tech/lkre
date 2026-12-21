@@ -1,32 +1,37 @@
 {
   "referenceDate": "2026-09-15",
-  "families": [
+  "persons": [
     {
-      "id": "f-benali",
+      "id": "pe-karim",
       "userId": "demo",
       "createdAt": "2026-03-01T09:00:00.000Z",
       "updatedAt": "2026-03-01T09:00:00.000Z",
-      "name": "Famille Benali",
-      "members": [
-        {
-          "id": "m-karim",
-          "firstName": "Karim",
-          "lastName": "Benali",
-          "gender": "homme"
-        },
-        {
-          "id": "m-nadia",
-          "firstName": "Nadia",
-          "lastName": "Benali",
-          "gender": "femme"
-        },
-        {
-          "id": "m-yanis",
-          "firstName": "Yanis",
-          "lastName": "Benali",
-          "gender": "homme"
-        }
-      ],
+      "firstName": "Karim",
+      "lastName": "Benali",
+      "gender": "homme",
+      "idNumber": "DEMO-0001",
+      "notes": ""
+    },
+    {
+      "id": "pe-nadia",
+      "userId": "demo",
+      "createdAt": "2026-03-01T09:00:00.000Z",
+      "updatedAt": "2026-03-01T09:00:00.000Z",
+      "firstName": "Nadia",
+      "lastName": "Benali",
+      "gender": "femme",
+      "idNumber": "DEMO-0002",
+      "notes": ""
+    },
+    {
+      "id": "pe-yanis",
+      "userId": "demo",
+      "createdAt": "2026-03-01T09:00:00.000Z",
+      "updatedAt": "2026-03-01T09:00:00.000Z",
+      "firstName": "Yanis",
+      "lastName": "Benali",
+      "gender": "homme",
+      "idNumber": "DEMO-0003",
       "notes": ""
     }
   ],
@@ -52,18 +57,17 @@
       "defaultCharges": 90,
       "purchasePrice": 385000,
       "notes": "Cave n° 12. Digicode transmis au locataire.",
-      "familyId": "f-benali",
       "shares": [
         {
-          "memberId": "m-karim",
+          "personId": "pe-karim",
           "share": "1/2"
         },
         {
-          "memberId": "m-nadia",
+          "personId": "pe-nadia",
           "share": "1/4"
         },
         {
-          "memberId": "m-yanis",
+          "personId": "pe-yanis",
           "share": "1/4"
         }
       ]

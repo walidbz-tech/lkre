@@ -37,7 +37,8 @@ Si la réalisation révèle un manque, on corrige d'abord la spec et on la fait 
 
 ## Index
 
-| N°  | Spec                                                          | Statut | Règles concernées                      |
-| --- | ------------------------------------------------------------- | ------ | -------------------------------------- |
-| 001 | [Protéger les échéances payées](001-echeances-payees/spec.md) | Livrée | `ECH-08`, `QUI-03`, `CTR-15`, `LIM-02` |
-| 002 | [Familles et répartition des loyers](002-familles/spec.md)    | Livrée | `FAM-01` à `FAM-15` (nouvelles)        |
+| N°  | Spec                                                           | Statut | Règles concernées                                                 |
+| --- | -------------------------------------------------------------- | ------ | ----------------------------------------------------------------- |
+| 001 | [Protéger les échéances payées](001-echeances-payees/spec.md)  | Livrée | `ECH-08`, `QUI-03`, `CTR-15`, `LIM-02`                            |
+| 002 | [Familles et répartition des loyers](002-familles/spec.md)     | Livrée | `FAM-01` à `FAM-15` (nouvelles)                                   |
+| 003 | [Des personnes à la place des familles](003-personnes/spec.md) | Livrée | `PER-01` à `PER-11` (nouvelles), `FAM-01` à `FAM-15` (supprimées) |
