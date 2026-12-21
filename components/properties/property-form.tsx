@@ -122,7 +122,15 @@ export function PropertyFormDialog({
       description="Les loyer et charges par défaut préremplissent les nouveaux contrats."
       size="lg"
     >
-      <form onSubmit={onSubmit} noValidate className="space-y-8">
+      <form
+        onSubmit={(event) => {
+          // Ouvert depuis le formulaire d'un contrat, il ne doit pas l'envoyer aussi.
+          event.stopPropagation()
+          return onSubmit(event)
+        }}
+        noValidate
+        className="space-y-8"
+      >
         <FormSection title="Identification">
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField

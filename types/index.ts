@@ -26,7 +26,6 @@ export type {
   RentDueStatus,
   RentRevision,
   SessionUser,
-  Tenant,
   User,
   UserData,
   UtilityBill,

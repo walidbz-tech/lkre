@@ -1,9 +1,10 @@
-import type { Distribution, Payment, Person, Property, PropertyShare, UserData, UtilityBill } from "@/types"
+import type { Distribution, Lease, Payment, Person, Property, PropertyShare, UserData, UtilityBill } from "@/types"
 
 import { roundMoney } from "@/lib/format"
 
 import { billAccountingDate } from "./bills"
 import { inRange } from "./dates"
+import type { DueWithStatus } from "./payments"
 import { splitAmount } from "./shares"
 
 /** Période fermée ; `null` = depuis le début. */
@@ -104,10 +105,34 @@ function isBeneficiary(property: SharedProperty, personId: string): boolean {
   return !!property.shares?.some((item) => item.personId === personId)
 }
 
-/** Une personne bénéficiaire d'un bien ou ayant un historique ne peut pas être supprimée. */
+/** Rôles d'une personne, déduits des contrats et des biens (`PER-12`). */
+export function personRoles(data: UserData, personId: string): { tenant: boolean; beneficiary: boolean } {
+  return {
+    tenant: data.leases.some((lease) => lease.tenantIds.includes(personId)),
+    beneficiary: data.properties.some((property) => isBeneficiary(property, personId)),
+  }
+}
+
+/** Solde dû (échéances en retard) sur les contrats d'un locataire. */
+export function tenantBalance(
+  personId: string,
+  leases: Pick<Lease, "id" | "tenantIds">[],
+  dues: DueWithStatus[]
+): number {
+  const leaseIds = new Set(leases.filter((lease) => lease.tenantIds.includes(personId)).map((lease) => lease.id))
+  return roundMoney(
+    dues
+      .filter((due) => leaseIds.has(due.leaseId) && due.status === "en retard")
+      .reduce((total, due) => total + due.balance, 0)
+  )
+}
+
+/** Une personne figurant sur un contrat, un bien ou une répartition ne peut pas être supprimée. */
 export function isPersonInUse(data: UserData, personId: string): boolean {
+  const roles = personRoles(data, personId)
   return (
-    data.properties.some((property) => isBeneficiary(property, personId)) ||
+    roles.tenant ||
+    roles.beneficiary ||
     [...data.payments, ...data.utilityBills].some((item) =>
       item.distribution?.parts.some((part) => part.personId === personId)
     )
@@ -115,7 +140,7 @@ export function isPersonInUse(data: UserData, personId: string): boolean {
 }
 
 /** Numéro de pièce d'identité comparable : sans casse, espaces ni ponctuation. */
-function normalizeIdNumber(value: string): string {
+export function normalizeIdNumber(value: string): string {
   return value.toUpperCase().replace(/[^\p{L}\p{N}]/gu, "")
 }
 
@@ -131,9 +156,20 @@ export function personName(person: Pick<Person, "firstName" | "lastName"> | unde
   return person ? `${person.firstName} ${person.lastName}` : "Personne supprimée"
 }
 
-export const ID_NUMBER_MISSING = "Pièce d'identité à compléter"
+/** Autre fiche portant le même numéro : possible seulement après une conversion. */
+export function findDuplicateNumber(persons: Person[], person: Person): Person | undefined {
+  return findIdNumberOwner(persons, person.idNumber, person.id)
+}
+
+/** Ce qui reste à saisir ou à corriger sur une fiche convertie, ou `null`. */
+export function personWarning(persons: Person[], person: Person): string | null {
+  if (findDuplicateNumber(persons, person)) return "Numéro en double"
+  if (person.idNumber && person.gender) return null
+  if (person.idNumber) return "Sexe à compléter"
+  return person.gender ? "Pièce d'identité à compléter" : "Pièce d'identité et sexe à compléter"
+}
 
 /** Nom et numéro, pour distinguer les homonymes dans une liste de choix. */
 export function personLabel(person: Person): string {
-  return `${personName(person)} · ${person.idNumber || ID_NUMBER_MISSING}`
+  return `${personName(person)} · ${person.idNumber || "Pièce d'identité à compléter"}`
 }

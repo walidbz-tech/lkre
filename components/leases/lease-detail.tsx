@@ -52,7 +52,7 @@ export function LeaseDetail() {
   const id = useSearchParams().get("id")
   const router = useRouter()
   const batch = useBatch()
-  const { data, isLoading, error, refetch, leases, dues, tenants, propertyName, leaseTenants, today } = useLookups()
+  const { data, isLoading, error, refetch, leases, dues, persons, propertyName, leaseTenants, today } = useLookups()
   const [dialog, setDialog] = useState<"terminate" | "revise" | "delete" | "reading" | null>(null)
   const [dueFilter, setDueFilter] = useState<"all" | "open">("all")
   const lease = id ? leases.get(id) : undefined
@@ -110,8 +110,8 @@ export function LeaseDetail() {
             {lease.tenantIds.map((tenantId, index) => (
               <span key={tenantId}>
                 {index > 0 ? ", " : ""}
-                <Link href={`/locataires/detail?id=${tenantId}`} className="hover:underline">
-                  {tenantName(tenants.get(tenantId))}
+                <Link href={`/personnes/detail?id=${tenantId}`} className="hover:underline">
+                  {tenantName(persons.get(tenantId))}
                 </Link>
               </span>
             ))}{" "}

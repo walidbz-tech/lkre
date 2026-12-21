@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest"
 
 import demo from "@/data/db.example.json"
-import { personTotals, undistributedCount } from "@/lib/business/persons"
+import { enrichDues } from "@/lib/business/payments"
+import { personRoles, personTotals, tenantBalance, undistributedCount } from "@/lib/business/persons"
 import type { DateRange } from "@/lib/business/dashboard"
 import { applyBatch, getUserData, normalizeDatabase, replaceUserData } from "@/lib/data/db-core"
 import {
@@ -212,7 +213,7 @@ describe("003 — personnes et bénéficiaires", () => {
     expect(app.totals("karim-2").rent).toBe(0)
     expect(() =>
       savePersonOps(app.data(), { ...PERSONS.nadia, firstName: "Léa", idNumber: "ab123456" }, "lea")
-    ).toThrow("Ce numéro de pièce d'identité est déjà celui de Karim Benali.")
+    ).toThrow("Ce numéro est déjà celui de Karim Benali.")
     expect(() => savePersonOps(app.data(), { ...PERSONS.nadia, idNumber: "AB123456" }, "nadia")).toThrow(/déjà celui/)
     // Une personne garde son propre numéro.
     expect(savePersonOps(app.data(), { ...PERSONS.karim, idNumber: "ab123456" }, "karim")).toHaveLength(1)
@@ -360,7 +361,8 @@ describe("003 — démo et isolation", () => {
   it("003/AC-13 : la démo contient des personnes et un historique réparti", () => {
     const data = prepareDemoData(demo, "2026-09-29")
     expect(JSON.stringify(demo)).not.toMatch(/famil/i)
-    expect(data.persons).toHaveLength(3)
+    expect(data.persons).toHaveLength(4)
+    expect(data.persons.some((person) => Object.values(personRoles(data, person.id)).every(Boolean))).toBe(true)
     expect(data.persons.every((person) => person.idNumber)).toBe(true)
     const linked = data.properties.find((property) => property.shares?.length)!
     expect(undistributedCount(data, linked.id)).toEqual({ payments: 0, bills: 0 })
@@ -379,5 +381,50 @@ describe("003 — démo et isolation", () => {
     app.addBill("b1")
     const exported: unknown = JSON.parse(JSON.stringify(app.data()))
     expect(getUserData(replaceUserData(normalizeDatabase(null), USER, exported), USER)).toEqual(app.data())
+  })
+})
+
+describe("004 — rôles", () => {
+  const rent = (app: ReturnType<typeof setup>, tenantId: string) => {
+    const lease = app.data().leases.find((item) => item.propertyId === "canal")!
+    app.run([{ op: "update", collection: "leases", id: lease.id, patch: { tenantIds: [tenantId] } }])
+  }
+
+  it("004/AC-2 : locataire et bénéficiaire du même bien, sans compensation", () => {
+    const app = setup({ nadia: "1/2", yanis: "1/2" })
+    rent(app, "yanis")
+    app.pay("canal", "2026-01", 400)
+    const dues = enrichDues(app.data().rentDues, app.data().payments, "2026-01-20")
+    expect(tenantBalance("yanis", app.data().leases, dues)).toBe(450)
+    expect(app.totals("yanis")).toMatchObject({ rent: 200, net: 200 })
+    expect(app.totals("nadia").rent).toBe(200)
+  })
+
+  it("004/AC-3 : les rôles viennent des contrats et des biens", () => {
+    const app = setup({ nadia: "1/2", yanis: "1/2" })
+    app.run(savePropertyOps(app.data(), propertyInput("Maison", { nadia: "1" }), "maison", false))
+    app.run(savePersonOps(app.data(), { ...PERSONS.karim, idNumber: "X1" }, "sans-role"))
+    rent(app, "yanis")
+    const maison = app.data().leases.find((item) => item.propertyId === "maison")!
+    app.run([{ op: "update", collection: "leases", id: maison.id, patch: { tenantIds: ["karim"] } }])
+    const roles = ["karim", "nadia", "yanis", "sans-role"].map((id) => personRoles(app.data(), id))
+    expect(roles).toEqual([
+      { tenant: true, beneficiary: false },
+      { tenant: false, beneficiary: true },
+      { tenant: true, beneficiary: true },
+      { tenant: false, beneficiary: false },
+    ])
+  })
+
+  it("004/AC-5 : une personne sur un contrat, même terminé, est protégée", () => {
+    const app = setup({})
+    app.run(savePropertyOps(app.data(), propertyInput("Maison", {}), "maison", false))
+    rent(app, "yanis")
+    const lease = app.data().leases.find((item) => item.propertyId === "canal")!
+    app.run([{ op: "update", collection: "leases", id: lease.id, patch: { endDate: "2026-02-28", status: "terminé" } }])
+    expect(() => deletePersonOps(app.data(), "yanis")).toThrow(
+      "Cette personne figure sur un contrat, bénéficie d'un bien ou a un historique de répartition."
+    )
+    expect(deletePersonOps(app.data(), "nadia")).toHaveLength(1)
   })
 })

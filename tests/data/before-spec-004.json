@@ -1,0 +1,636 @@
+{
+  "today": "2026-06-15",
+  "spec001": {
+    "balances": { "t-camille": 0, "t-yanis": 0 },
+    "dashboard": {
+      "range": { "start": "2026-03-01", "end": "2026-06-30" },
+      "collected": 5080,
+      "expected": 5080,
+      "unpaidAmount": 0,
+      "unpaidCount": 0,
+      "recoveryRate": 1,
+      "occupancyRate": 0.5,
+      "expenses": 0,
+      "netIncome": 5080,
+      "series": [
+        {
+          "key": "2026-03",
+          "label": "mars 26",
+          "collected": 1270,
+          "expected": 1270,
+          "cumulativeCollected": 1270,
+          "cumulativeExpected": 1270
+        },
+        {
+          "key": "2026-04",
+          "label": "avr. 26",
+          "collected": 1270,
+          "expected": 1270,
+          "cumulativeCollected": 2540,
+          "cumulativeExpected": 2540
+        },
+        {
+          "key": "2026-05",
+          "label": "mai 26",
+          "collected": 1270,
+          "expected": 1270,
+          "cumulativeCollected": 3810,
+          "cumulativeExpected": 3810
+        },
+        {
+          "key": "2026-06",
+          "label": "juin 26",
+          "collected": 1270,
+          "expected": 1270,
+          "cumulativeCollected": 5080,
+          "cumulativeExpected": 5080
+        }
+      ],
+      "granularity": "month",
+      "byMethod": [
+        { "method": "virement", "amount": 3340, "count": 3 },
+        { "method": "cheque", "amount": 1270, "count": 1 },
+        { "method": "cash", "amount": 470, "count": 1 }
+      ],
+      "byProperty": [{ "propertyId": "p-canal", "name": "Appartement Canal Saint-Martin", "amount": 5080 }],
+      "propertyRows": [
+        {
+          "propertyId": "p-canal",
+          "propertyName": "Appartement Canal Saint-Martin",
+          "tenantNames": "Camille Rousseau",
+          "rent": 1270,
+          "collected": 5080,
+          "expected": 5080,
+          "unpaid": 0,
+          "status": "loué"
+        },
+        {
+          "propertyId": "p-lyon",
+          "propertyName": "Studio Croix-Rousse",
+          "tenantNames": "",
+          "rent": null,
+          "collected": 0,
+          "expected": 0,
+          "unpaid": 0,
+          "status": "vacant"
+        }
+      ],
+      "upcoming": [],
+      "overdue": [],
+      "operations": [
+        {
+          "id": "pay-06a",
+          "kind": "payment",
+          "date": "2026-06-05",
+          "label": "Appartement Canal Saint-Martin",
+          "detail": "Camille Rousseau",
+          "amount": 800,
+          "sign": 1
+        },
+        {
+          "id": "pay-05",
+          "kind": "payment",
+          "date": "2026-05-06",
+          "label": "Appartement Canal Saint-Martin",
+          "detail": "Camille Rousseau",
+          "amount": 1270,
+          "sign": 1
+        },
+        {
+          "id": "pay-04",
+          "kind": "payment",
+          "date": "2026-04-03",
+          "label": "Appartement Canal Saint-Martin",
+          "detail": "Camille Rousseau",
+          "amount": 1270,
+          "sign": 1
+        },
+        {
+          "id": "pay-03",
+          "kind": "payment",
+          "date": "2026-03-04",
+          "label": "Appartement Canal Saint-Martin",
+          "detail": "Camille Rousseau",
+          "amount": 1270,
+          "sign": 1
+        }
+      ],
+      "billsToPay": [
+        {
+          "id": "b-3",
+          "userId": "u1",
+          "createdAt": "2026-03-01T09:00:00.000Z",
+          "updatedAt": "2026-03-01T09:00:00.000Z",
+          "propertyId": "p-lyon",
+          "category": "energy",
+          "provider": "Engie",
+          "invoiceNumber": "ENG-778120",
+          "periodStart": "2026-07-01",
+          "periodEnd": "2026-08-31",
+          "issueDate": "2026-09-05",
+          "dueDate": "2026-09-19",
+          "amount": 58.12,
+          "status": "à payer",
+          "paidDate": "",
+          "paidBy": "propriétaire",
+          "note": "Logement vacant : abonnement à la charge du propriétaire."
+        }
+      ],
+      "isEmpty": false
+    }
+  },
+  "spec002": {
+    "balances": { "0a03f0ff-a048-44d9-9794-5f0edbc0a880": 570, "e7a89cc7-dc0e-47af-a07b-7bc7a8388456": 0 },
+    "dashboard": {
+      "range": { "start": "2025-12-01", "end": "2026-06-30" },
+      "collected": 8320,
+      "expected": 8890,
+      "unpaidAmount": 570,
+      "unpaidCount": 1,
+      "recoveryRate": 0.9358830146231721,
+      "occupancyRate": 0.5,
+      "expenses": 128.2,
+      "netIncome": 8191.8,
+      "series": [
+        {
+          "key": "2025-12",
+          "label": "déc. 25",
+          "collected": 1270,
+          "expected": 1270,
+          "cumulativeCollected": 1270,
+          "cumulativeExpected": 1270
+        },
+        {
+          "key": "2026-01",
+          "label": "janv. 26",
+          "collected": 1270,
+          "expected": 1270,
+          "cumulativeCollected": 2540,
+          "cumulativeExpected": 2540
+        },
+        {
+          "key": "2026-02",
+          "label": "févr. 26",
+          "collected": 1270,
+          "expected": 1270,
+          "cumulativeCollected": 3810,
+          "cumulativeExpected": 3810
+        },
+        {
+          "key": "2026-03",
+          "label": "mars 26",
+          "collected": 1270,
+          "expected": 1270,
+          "cumulativeCollected": 5080,
+          "cumulativeExpected": 5080
+        },
+        {
+          "key": "2026-04",
+          "label": "avr. 26",
+          "collected": 1270,
+          "expected": 1270,
+          "cumulativeCollected": 6350,
+          "cumulativeExpected": 6350
+        },
+        {
+          "key": "2026-05",
+          "label": "mai 26",
+          "collected": 700,
+          "expected": 1270,
+          "cumulativeCollected": 7050,
+          "cumulativeExpected": 7620
+        },
+        {
+          "key": "2026-06",
+          "label": "juin 26",
+          "collected": 1270,
+          "expected": 1270,
+          "cumulativeCollected": 8320,
+          "cumulativeExpected": 8890
+        }
+      ],
+      "granularity": "month",
+      "byMethod": [
+        { "method": "virement", "amount": 6580, "count": 6 },
+        { "method": "cheque", "amount": 1270, "count": 1 },
+        { "method": "cash", "amount": 470, "count": 1 }
+      ],
+      "byProperty": [
+        {
+          "propertyId": "2df41cfe-db17-433e-b1ea-dc1b635f6f69",
+          "name": "Appartement Canal Saint-Martin",
+          "amount": 8320
+        }
+      ],
+      "propertyRows": [
+        {
+          "propertyId": "2df41cfe-db17-433e-b1ea-dc1b635f6f69",
+          "propertyName": "Appartement Canal Saint-Martin",
+          "tenantNames": "Camille Rousseau",
+          "rent": 1270,
+          "collected": 8320,
+          "expected": 8890,
+          "unpaid": 570,
+          "status": "loué"
+        },
+        {
+          "propertyId": "916ca4b8-ae1b-4d3c-bc86-030af5cb0fa9",
+          "propertyName": "Studio Croix-Rousse",
+          "tenantNames": "",
+          "rent": null,
+          "collected": 0,
+          "expected": 0,
+          "unpaid": 0,
+          "status": "vacant"
+        }
+      ],
+      "upcoming": [],
+      "overdue": [
+        {
+          "id": "bf355f37-ba80-4fed-b4b1-197ebd2caa96",
+          "userId": "u1",
+          "createdAt": "2026-03-01T09:00:00.000Z",
+          "updatedAt": "2026-03-01T09:00:00.000Z",
+          "leaseId": "b49ad51e-385f-4f35-975e-4ef7e0392d6f",
+          "propertyId": "2df41cfe-db17-433e-b1ea-dc1b635f6f69",
+          "periodStart": "2026-05-01",
+          "periodEnd": "2026-05-31",
+          "dueDate": "2026-05-05",
+          "amountDue": 1270,
+          "paid": 700,
+          "balance": 570,
+          "status": "en retard",
+          "payments": [
+            {
+              "id": "d7091466-a941-41c5-9e95-8bc8ae299540",
+              "userId": "u1",
+              "createdAt": "2026-03-01T09:00:00.000Z",
+              "updatedAt": "2026-03-01T09:00:00.000Z",
+              "rentDueId": "bf355f37-ba80-4fed-b4b1-197ebd2caa96",
+              "leaseId": "b49ad51e-385f-4f35-975e-4ef7e0392d6f",
+              "propertyId": "2df41cfe-db17-433e-b1ea-dc1b635f6f69",
+              "tenantId": "0a03f0ff-a048-44d9-9794-5f0edbc0a880",
+              "amount": 700,
+              "date": "2026-05-08",
+              "method": "virement",
+              "reference": "VIR-LOYER-AOUT",
+              "note": "Paiement partiel, solde promis",
+              "distribution": {
+                "parts": [
+                  { "personId": "74ca3cdc-57d0-4dc4-891c-7ee789f40ada", "share": "1/2", "amount": 350 },
+                  { "personId": "be5720f1-2ce9-45ec-a5c7-4b293e772d75", "share": "1/2", "amount": 350 }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "operations": [
+        {
+          "id": "75a80294-a191-4a94-8b14-7fd1191ab5f6",
+          "kind": "payment",
+          "date": "2026-06-04",
+          "label": "Appartement Canal Saint-Martin",
+          "detail": "Camille Rousseau",
+          "amount": 1270,
+          "sign": 1
+        },
+        {
+          "id": "7a8cd193-8a8a-4257-be88-0a982e3ab3e0",
+          "kind": "bill",
+          "date": "2026-05-10",
+          "label": "Studio Croix-Rousse",
+          "detail": "Facture Eau du Grand Lyon",
+          "amount": 31.4,
+          "sign": -1
+        },
+        {
+          "id": "d7091466-a941-41c5-9e95-8bc8ae299540",
+          "kind": "payment",
+          "date": "2026-05-08",
+          "label": "Appartement Canal Saint-Martin",
+          "detail": "Camille Rousseau",
+          "amount": 700,
+          "sign": 1
+        },
+        {
+          "id": "e4e898ae-b3c6-4a63-87f2-24214c68ef37",
+          "kind": "bill",
+          "date": "2026-04-30",
+          "label": "Appartement Canal Saint-Martin",
+          "detail": "Facture Eau de Paris",
+          "amount": 96.8,
+          "sign": -1
+        },
+        {
+          "id": "b8af3374-4efd-4309-8983-63efd704a926",
+          "kind": "payment",
+          "date": "2026-04-04",
+          "label": "Appartement Canal Saint-Martin",
+          "detail": "Camille Rousseau",
+          "amount": 1270,
+          "sign": 1
+        },
+        {
+          "id": "caa62d57-c845-4cdc-a0da-ed584a17b4e5",
+          "kind": "payment",
+          "date": "2026-03-19",
+          "label": "Appartement Canal Saint-Martin",
+          "detail": "Camille Rousseau",
+          "amount": 470,
+          "sign": 1
+        },
+        {
+          "id": "7948ad26-c897-48a1-9616-3b5f9841eeef",
+          "kind": "payment",
+          "date": "2026-03-05",
+          "label": "Appartement Canal Saint-Martin",
+          "detail": "Camille Rousseau",
+          "amount": 800,
+          "sign": 1
+        },
+        {
+          "id": "7b2c0028-7684-4bc3-b31b-7e48eea64af7",
+          "kind": "payment",
+          "date": "2026-02-06",
+          "label": "Appartement Canal Saint-Martin",
+          "detail": "Camille Rousseau",
+          "amount": 1270,
+          "sign": 1
+        }
+      ],
+      "billsToPay": [
+        {
+          "id": "6d19325e-206a-4787-b44f-0a3184229fb3",
+          "userId": "u1",
+          "createdAt": "2026-03-01T09:00:00.000Z",
+          "updatedAt": "2026-03-01T09:00:00.000Z",
+          "propertyId": "916ca4b8-ae1b-4d3c-bc86-030af5cb0fa9",
+          "category": "energy",
+          "provider": "Engie",
+          "invoiceNumber": "ENG-778120",
+          "periodStart": "2026-04-01",
+          "periodEnd": "2026-05-31",
+          "issueDate": "2026-06-05",
+          "dueDate": "2026-06-19",
+          "amount": 58.12,
+          "status": "à payer",
+          "paidDate": "",
+          "paidBy": "propriétaire",
+          "note": "Logement vacant : abonnement à la charge du propriétaire."
+        }
+      ],
+      "isEmpty": false
+    }
+  },
+  "spec003": {
+    "balances": {
+      "e0bbefc3-32db-46db-aa9d-38a9d5c93016": 570,
+      "9af38e41-16c0-40ef-8678-9835ad565857": 570,
+      "t-same-number": 0,
+      "t-same-name": 0
+    },
+    "dashboard": {
+      "range": { "start": "2025-12-01", "end": "2026-06-30" },
+      "collected": 8320,
+      "expected": 8890,
+      "unpaidAmount": 570,
+      "unpaidCount": 1,
+      "recoveryRate": 0.9358830146231721,
+      "occupancyRate": 0.5,
+      "expenses": 128.2,
+      "netIncome": 8191.8,
+      "series": [
+        {
+          "key": "2025-12",
+          "label": "déc. 25",
+          "collected": 1270,
+          "expected": 1270,
+          "cumulativeCollected": 1270,
+          "cumulativeExpected": 1270
+        },
+        {
+          "key": "2026-01",
+          "label": "janv. 26",
+          "collected": 1270,
+          "expected": 1270,
+          "cumulativeCollected": 2540,
+          "cumulativeExpected": 2540
+        },
+        {
+          "key": "2026-02",
+          "label": "févr. 26",
+          "collected": 1270,
+          "expected": 1270,
+          "cumulativeCollected": 3810,
+          "cumulativeExpected": 3810
+        },
+        {
+          "key": "2026-03",
+          "label": "mars 26",
+          "collected": 1270,
+          "expected": 1270,
+          "cumulativeCollected": 5080,
+          "cumulativeExpected": 5080
+        },
+        {
+          "key": "2026-04",
+          "label": "avr. 26",
+          "collected": 1270,
+          "expected": 1270,
+          "cumulativeCollected": 6350,
+          "cumulativeExpected": 6350
+        },
+        {
+          "key": "2026-05",
+          "label": "mai 26",
+          "collected": 700,
+          "expected": 1270,
+          "cumulativeCollected": 7050,
+          "cumulativeExpected": 7620
+        },
+        {
+          "key": "2026-06",
+          "label": "juin 26",
+          "collected": 1270,
+          "expected": 1270,
+          "cumulativeCollected": 8320,
+          "cumulativeExpected": 8890
+        }
+      ],
+      "granularity": "month",
+      "byMethod": [
+        { "method": "virement", "amount": 6580, "count": 6 },
+        { "method": "cheque", "amount": 1270, "count": 1 },
+        { "method": "cash", "amount": 470, "count": 1 }
+      ],
+      "byProperty": [
+        {
+          "propertyId": "29d285f9-7985-4b94-8cde-88d6a89134f0",
+          "name": "Appartement Canal Saint-Martin",
+          "amount": 8320
+        }
+      ],
+      "propertyRows": [
+        {
+          "propertyId": "29d285f9-7985-4b94-8cde-88d6a89134f0",
+          "propertyName": "Appartement Canal Saint-Martin",
+          "tenantNames": "Camille Rousseau, Yanis Benali",
+          "rent": 1270,
+          "collected": 8320,
+          "expected": 8890,
+          "unpaid": 570,
+          "status": "loué"
+        },
+        {
+          "propertyId": "2bc04a4c-998c-484a-829c-90054c449233",
+          "propertyName": "Studio Croix-Rousse",
+          "tenantNames": "",
+          "rent": null,
+          "collected": 0,
+          "expected": 0,
+          "unpaid": 0,
+          "status": "vacant"
+        }
+      ],
+      "upcoming": [],
+      "overdue": [
+        {
+          "id": "58e50c7f-d6f7-4287-b8d9-1c5719d279d0",
+          "userId": "u1",
+          "createdAt": "2026-03-01T09:00:00.000Z",
+          "updatedAt": "2026-03-01T09:00:00.000Z",
+          "leaseId": "c97c0f33-b55a-4302-a48e-a97ec8dedcdd",
+          "propertyId": "29d285f9-7985-4b94-8cde-88d6a89134f0",
+          "periodStart": "2026-05-01",
+          "periodEnd": "2026-05-31",
+          "dueDate": "2026-05-05",
+          "amountDue": 1270,
+          "paid": 700,
+          "balance": 570,
+          "status": "en retard",
+          "payments": [
+            {
+              "id": "db25454e-d069-4101-9f4d-fe6a47e88a07",
+              "userId": "u1",
+              "createdAt": "2026-03-01T09:00:00.000Z",
+              "updatedAt": "2026-03-01T09:00:00.000Z",
+              "rentDueId": "58e50c7f-d6f7-4287-b8d9-1c5719d279d0",
+              "leaseId": "c97c0f33-b55a-4302-a48e-a97ec8dedcdd",
+              "propertyId": "29d285f9-7985-4b94-8cde-88d6a89134f0",
+              "tenantId": "e0bbefc3-32db-46db-aa9d-38a9d5c93016",
+              "amount": 700,
+              "date": "2026-05-08",
+              "method": "virement",
+              "reference": "VIR-LOYER-AOUT",
+              "note": "Paiement partiel, solde promis",
+              "distribution": {
+                "parts": [
+                  { "personId": "656826e7-1a31-421e-8e92-101b73ae6eca", "share": "1/2", "amount": 350 },
+                  { "personId": "e5144aac-1591-407e-95e5-208bb5d5e5f5", "share": "1/4", "amount": 175 },
+                  { "personId": "9dc248b7-7e98-4ce9-a1a1-bfdd31c224e2", "share": "1/4", "amount": 175 }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "operations": [
+        {
+          "id": "7d4eff71-cf6e-4c4e-bcfa-a451462fb4bd",
+          "kind": "payment",
+          "date": "2026-06-04",
+          "label": "Appartement Canal Saint-Martin",
+          "detail": "Camille Rousseau",
+          "amount": 1270,
+          "sign": 1
+        },
+        {
+          "id": "157513c7-460d-46e0-bdc7-7660e8c5edfc",
+          "kind": "bill",
+          "date": "2026-05-10",
+          "label": "Studio Croix-Rousse",
+          "detail": "Facture Eau du Grand Lyon",
+          "amount": 31.4,
+          "sign": -1
+        },
+        {
+          "id": "db25454e-d069-4101-9f4d-fe6a47e88a07",
+          "kind": "payment",
+          "date": "2026-05-08",
+          "label": "Appartement Canal Saint-Martin",
+          "detail": "Camille Rousseau",
+          "amount": 700,
+          "sign": 1
+        },
+        {
+          "id": "3d8ddfd5-6ac8-47b0-a067-73a35fe95119",
+          "kind": "bill",
+          "date": "2026-04-30",
+          "label": "Appartement Canal Saint-Martin",
+          "detail": "Facture Eau de Paris",
+          "amount": 96.8,
+          "sign": -1
+        },
+        {
+          "id": "deb09cf6-b2a7-4bf8-8be2-16505494657a",
+          "kind": "payment",
+          "date": "2026-04-04",
+          "label": "Appartement Canal Saint-Martin",
+          "detail": "Camille Rousseau",
+          "amount": 1270,
+          "sign": 1
+        },
+        {
+          "id": "c1606e25-15c3-4ab2-8484-1ee5b9d6ae6c",
+          "kind": "payment",
+          "date": "2026-03-19",
+          "label": "Appartement Canal Saint-Martin",
+          "detail": "Camille Rousseau",
+          "amount": 470,
+          "sign": 1
+        },
+        {
+          "id": "a839864c-5b10-48e2-85d3-4a6cf5588152",
+          "kind": "payment",
+          "date": "2026-03-05",
+          "label": "Appartement Canal Saint-Martin",
+          "detail": "Camille Rousseau",
+          "amount": 800,
+          "sign": 1
+        },
+        {
+          "id": "851ddf4b-2e14-4a6e-b3e5-d3b9dadaddf6",
+          "kind": "payment",
+          "date": "2026-02-06",
+          "label": "Appartement Canal Saint-Martin",
+          "detail": "Camille Rousseau",
+          "amount": 1270,
+          "sign": 1
+        }
+      ],
+      "billsToPay": [
+        {
+          "id": "0f638714-2063-445b-8d96-110ebdf73c56",
+          "userId": "u1",
+          "createdAt": "2026-03-01T09:00:00.000Z",
+          "updatedAt": "2026-03-01T09:00:00.000Z",
+          "propertyId": "2bc04a4c-998c-484a-829c-90054c449233",
+          "category": "energy",
+          "provider": "Engie",
+          "invoiceNumber": "ENG-778120",
+          "periodStart": "2026-04-01",
+          "periodEnd": "2026-05-31",
+          "issueDate": "2026-06-05",
+          "dueDate": "2026-06-19",
+          "amount": 58.12,
+          "status": "à payer",
+          "paidDate": "",
+          "paidBy": "propriétaire",
+          "note": "Logement vacant : abonnement à la charge du propriétaire."
+        }
+      ],
+      "isEmpty": false
+    }
+  }
+}

@@ -107,19 +107,34 @@ export type RegisterInput = z.infer<typeof registerSchema>
 export const GENDERS = ["homme", "femme"] as const
 export type Gender = (typeof GENDERS)[number]
 
+const phoneNumber = z
+  .string()
+  .trim()
+  .regex(/^[+0-9 ().-]{0,20}$/, { error: "Numéro de téléphone invalide" })
+
+/**
+ * Une personne peut être locataire (elle figure sur un contrat), bénéficiaire
+ * (elle a une part dans un bien), les deux ou aucun : ces rôles ne sont pas enregistrés.
+ */
 export const personInputSchema = z.object({
   firstName: text(80).min(1, { error: "Prénom requis" }),
   lastName: text(80).min(1, { error: "Nom requis" }),
-  gender: z.enum(GENDERS, { error: "Sexe requis" }),
-  /** Vide seulement pour une personne issue d'une ancienne famille (`personFormSchema` l'exige). */
+  /** Sexe et numéro ne sont vides que sur une fiche convertie ; `personFormSchema` les exige. */
+  gender: z.union([z.enum(GENDERS), z.literal("")]).default(""),
   idNumber: text(60).default(""),
-  /** 2 000 caractères saisis, plus le nom de l'ancienne famille (120). */
-  notes: text(2200).default(""),
+  email: z.union([z.email({ error: "Adresse e-mail invalide" }).trim(), z.literal("")]).optional(),
+  phone: phoneNumber.optional(),
+  birthDate: optionalIsoDate,
+  emergencyContact: text(200).optional(),
+  guarantor: z.object({ name: text(120).default(""), phone: phoneNumber.default("") }).optional(),
+  /** Large : une fusion cumule les notes de deux fiches. */
+  notes: text(10_000).default(""),
 })
 export const personSchema = baseEntitySchema.extend(personInputSchema.shape)
 export type Person = z.infer<typeof personSchema>
 
 export const personFormSchema = personInputSchema.extend({
+  gender: z.enum(GENDERS, { error: "Sexe requis" }),
   idNumber: text(60).regex(/[\p{L}\p{N}]/u, { error: "Numéro de pièce d'identité requis" }),
 })
 export type PersonFormInput = z.input<typeof personFormSchema>
@@ -202,37 +217,6 @@ export type PropertyInput = z.input<typeof propertyInputSchema>
 export const propertySchema = baseEntitySchema.extend(propertyInputSchema.shape)
 export type Property = z.infer<typeof propertySchema>
 export type PropertyStatus = "loué" | "vacant"
-
-/* ------------------------------------------------------------------ */
-/* Locataires                                                          */
-/* ------------------------------------------------------------------ */
-
-export const tenantInputSchema = z.object({
-  firstName: text(80).min(1, { error: "Prénom requis" }),
-  lastName: text(80).min(1, { error: "Nom requis" }),
-  email: z.union([z.email({ error: "Adresse e-mail invalide" }).trim(), z.literal("")]),
-  phone: z
-    .string()
-    .trim()
-    .regex(/^[+0-9 ().-]{0,20}$/, { error: "Numéro de téléphone invalide" }),
-  birthDate: optionalIsoDate,
-  idNumber: text(60).optional(),
-  emergencyContact: text(200).optional(),
-  guarantor: z
-    .object({
-      name: text(120).default(""),
-      phone: z
-        .string()
-        .trim()
-        .regex(/^[+0-9 ().-]{0,20}$/, { error: "Numéro invalide" })
-        .default(""),
-    })
-    .optional(),
-  notes: text(2000).default(""),
-})
-export type TenantInput = z.input<typeof tenantInputSchema>
-export const tenantSchema = baseEntitySchema.extend(tenantInputSchema.shape)
-export type Tenant = z.infer<typeof tenantSchema>
 
 /* ------------------------------------------------------------------ */
 /* Contrats                                                            */
@@ -393,7 +377,6 @@ export type UtilityBill = z.infer<typeof utilityBillSchema>
 export const COLLECTIONS = [
   "persons",
   "properties",
-  "tenants",
   "leases",
   "rentDues",
   "payments",
@@ -405,7 +388,6 @@ export type CollectionName = (typeof COLLECTIONS)[number]
 export interface EntityMap {
   persons: Person
   properties: Property
-  tenants: Tenant
   leases: Lease
   rentDues: RentDue
   payments: Payment
@@ -416,7 +398,6 @@ export interface EntityMap {
 export const entitySchemas = {
   persons: personSchema,
   properties: propertySchema,
-  tenants: tenantSchema,
   leases: leaseSchema,
   rentDues: rentDueSchema,
   payments: paymentSchema,
@@ -440,7 +421,6 @@ export interface Database extends UserData {
 export const userDataSchema = z.object({
   persons: z.array(personSchema).default([]),
   properties: z.array(propertySchema).default([]),
-  tenants: z.array(tenantSchema).default([]),
   leases: z.array(leaseSchema).default([]),
   rentDues: z.array(rentDueSchema).default([]),
   payments: z.array(paymentSchema).default([]),
@@ -452,7 +432,6 @@ export function emptyUserData(): UserData {
   return {
     persons: [],
     properties: [],
-    tenants: [],
     leases: [],
     rentDues: [],
     payments: [],

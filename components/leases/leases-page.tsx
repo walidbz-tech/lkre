@@ -119,7 +119,7 @@ export function LeasesPage() {
   if (isLoading) return <PageSkeleton />
   if (error) return <ErrorState error={error} onRetry={() => refetch()} />
 
-  const cannotCreate = data.properties.length === 0 || data.tenants.length === 0
+  const cannotCreate = data.properties.length === 0 || data.persons.length === 0
 
   return (
     <>
@@ -140,7 +140,7 @@ export function LeasesPage() {
           title="Aucun contrat"
           description={
             cannotCreate
-              ? "Ajoutez d'abord au moins un bien et un locataire, puis créez le contrat qui les lie."
+              ? "Ajoutez d'abord au moins un bien et une personne, puis créez le contrat qui les lie."
               : "Créez un contrat pour générer automatiquement les échéances de loyer."
           }
           action={
@@ -150,7 +150,7 @@ export function LeasesPage() {
                   <Link href="/biens">Ajouter un bien</Link>
                 </Button>
                 <Button variant="outline" asChild>
-                  <Link href="/locataires">Ajouter un locataire</Link>
+                  <Link href="/personnes">Ajouter une personne</Link>
                 </Button>
               </>
             ) : (

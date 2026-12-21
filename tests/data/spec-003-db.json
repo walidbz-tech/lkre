@@ -1,0 +1,611 @@
+{
+  "version": 1,
+  "users": [],
+  "persons": [
+    {
+      "id": "656826e7-1a31-421e-8e92-101b73ae6eca",
+      "userId": "u1",
+      "createdAt": "2026-03-01T09:00:00.000Z",
+      "updatedAt": "2026-03-01T09:00:00.000Z",
+      "firstName": "Karim",
+      "lastName": "Benali",
+      "gender": "homme",
+      "idNumber": "DEMO-0001",
+      "notes": ""
+    },
+    {
+      "id": "e5144aac-1591-407e-95e5-208bb5d5e5f5",
+      "userId": "u1",
+      "createdAt": "2026-03-01T09:00:00.000Z",
+      "updatedAt": "2026-03-01T09:00:00.000Z",
+      "firstName": "Nadia",
+      "lastName": "Benali",
+      "gender": "femme",
+      "idNumber": "DEMO-0002",
+      "notes": ""
+    },
+    {
+      "id": "9dc248b7-7e98-4ce9-a1a1-bfdd31c224e2",
+      "userId": "u1",
+      "createdAt": "2026-03-01T09:00:00.000Z",
+      "updatedAt": "2026-03-01T09:00:00.000Z",
+      "firstName": "Yanis",
+      "lastName": "Benali",
+      "gender": "homme",
+      "idNumber": "DEMO-0003",
+      "notes": ""
+    }
+  ],
+  "properties": [
+    {
+      "id": "29d285f9-7985-4b94-8cde-88d6a89134f0",
+      "userId": "u1",
+      "createdAt": "2026-03-01T09:00:00.000Z",
+      "updatedAt": "2026-03-01T09:00:00.000Z",
+      "name": "Appartement Canal Saint-Martin",
+      "type": "appartement",
+      "address": {
+        "street": "42 quai de Jemmapes",
+        "complement": "3e étage, porte gauche",
+        "postalCode": "75010",
+        "city": "Paris",
+        "country": "France"
+      },
+      "surface": 48,
+      "rooms": 2,
+      "furnished": false,
+      "defaultRent": 1180,
+      "defaultCharges": 90,
+      "purchasePrice": 385000,
+      "notes": "Cave n° 12. Digicode transmis au locataire.",
+      "shares": [
+        { "personId": "656826e7-1a31-421e-8e92-101b73ae6eca", "share": "1/2" },
+        { "personId": "e5144aac-1591-407e-95e5-208bb5d5e5f5", "share": "1/4" },
+        { "personId": "9dc248b7-7e98-4ce9-a1a1-bfdd31c224e2", "share": "1/4" }
+      ]
+    },
+    {
+      "id": "2bc04a4c-998c-484a-829c-90054c449233",
+      "userId": "u1",
+      "createdAt": "2026-03-01T09:00:00.000Z",
+      "updatedAt": "2026-03-01T09:00:00.000Z",
+      "name": "Studio Croix-Rousse",
+      "type": "studio",
+      "address": {
+        "street": "8 rue d'Austerlitz",
+        "complement": "",
+        "postalCode": "69004",
+        "city": "Lyon",
+        "country": "France"
+      },
+      "surface": 24,
+      "rooms": 1,
+      "furnished": true,
+      "defaultRent": 560,
+      "defaultCharges": 40,
+      "purchasePrice": 142000,
+      "notes": "Meublé, inventaire à jour (mars)."
+    }
+  ],
+  "tenants": [
+    {
+      "id": "e0bbefc3-32db-46db-aa9d-38a9d5c93016",
+      "userId": "u1",
+      "createdAt": "2026-03-01T09:00:00.000Z",
+      "updatedAt": "2026-03-01T09:00:00.000Z",
+      "firstName": "Camille",
+      "lastName": "Rousseau",
+      "email": "camille.rousseau@example.com",
+      "phone": "06 12 34 56 78",
+      "birthDate": "1994-05-17",
+      "idNumber": "cam 001",
+      "emergencyContact": "Hélène Rousseau — 06 98 76 54 32",
+      "guarantor": { "name": "Hélène Rousseau", "phone": "06 98 76 54 32" },
+      "notes": "Préfère être contactée par SMS."
+    },
+    {
+      "id": "9af38e41-16c0-40ef-8678-9835ad565857",
+      "userId": "u1",
+      "createdAt": "2026-03-01T09:00:00.000Z",
+      "updatedAt": "2026-03-01T09:00:00.000Z",
+      "firstName": "Yanis",
+      "lastName": "Benali",
+      "email": "yanis.benali@example.com",
+      "phone": "07 45 12 89 30",
+      "birthDate": "1998-11-02",
+      "idNumber": "demo-0003",
+      "emergencyContact": "",
+      "guarantor": { "name": "Visale", "phone": "" },
+      "notes": "Dossier en cours pour le studio."
+    },
+    {
+      "id": "t-same-number",
+      "userId": "u1",
+      "createdAt": "2026-03-01T09:00:00.000Z",
+      "updatedAt": "2026-03-01T09:00:00.000Z",
+      "firstName": "Paul",
+      "lastName": "Autre",
+      "email": "yanis.benali@example.com",
+      "phone": "07 45 12 89 30",
+      "birthDate": "1998-11-02",
+      "idNumber": "DEMO0001",
+      "emergencyContact": "",
+      "guarantor": { "name": "Visale", "phone": "" },
+      "notes": "Dossier en cours pour le studio."
+    },
+    {
+      "id": "t-same-name",
+      "userId": "u1",
+      "createdAt": "2026-03-01T09:00:00.000Z",
+      "updatedAt": "2026-03-01T09:00:00.000Z",
+      "firstName": "Nadia",
+      "lastName": "Benali",
+      "email": "yanis.benali@example.com",
+      "phone": "07 45 12 89 30",
+      "birthDate": "1998-11-02",
+      "idNumber": "",
+      "emergencyContact": "",
+      "guarantor": { "name": "Visale", "phone": "" },
+      "notes": "Dossier en cours pour le studio."
+    }
+  ],
+  "leases": [
+    {
+      "id": "c97c0f33-b55a-4302-a48e-a97ec8dedcdd",
+      "userId": "u1",
+      "createdAt": "2026-03-01T09:00:00.000Z",
+      "updatedAt": "2026-03-01T09:00:00.000Z",
+      "propertyId": "29d285f9-7985-4b94-8cde-88d6a89134f0",
+      "tenantIds": ["e0bbefc3-32db-46db-aa9d-38a9d5c93016", "9af38e41-16c0-40ef-8678-9835ad565857"],
+      "startDate": "2025-12-01",
+      "endDate": "",
+      "status": "actif",
+      "terminatedAt": "",
+      "rentAmount": 1180,
+      "chargesAmount": 90,
+      "depositAmount": 1180,
+      "paymentDay": 5,
+      "paymentFrequency": "monthly",
+      "notes": "Bail d'habitation vide, 3 ans.",
+      "rentRevisions": []
+    }
+  ],
+  "rentDues": [
+    {
+      "id": "ef4975e6-3001-41b5-a2a2-ed3944b7aff0",
+      "userId": "u1",
+      "createdAt": "2026-03-01T09:00:00.000Z",
+      "updatedAt": "2026-03-01T09:00:00.000Z",
+      "leaseId": "c97c0f33-b55a-4302-a48e-a97ec8dedcdd",
+      "propertyId": "29d285f9-7985-4b94-8cde-88d6a89134f0",
+      "periodStart": "2025-12-01",
+      "periodEnd": "2025-12-31",
+      "dueDate": "2025-12-05",
+      "amountDue": 1270
+    },
+    {
+      "id": "ea41576b-e7f1-4128-a765-e0cbf8c49429",
+      "userId": "u1",
+      "createdAt": "2026-03-01T09:00:00.000Z",
+      "updatedAt": "2026-03-01T09:00:00.000Z",
+      "leaseId": "c97c0f33-b55a-4302-a48e-a97ec8dedcdd",
+      "propertyId": "29d285f9-7985-4b94-8cde-88d6a89134f0",
+      "periodStart": "2026-01-01",
+      "periodEnd": "2026-01-30",
+      "dueDate": "2026-01-05",
+      "amountDue": 1270
+    },
+    {
+      "id": "2284007f-b086-442d-95c2-3488d7b419c0",
+      "userId": "u1",
+      "createdAt": "2026-03-01T09:00:00.000Z",
+      "updatedAt": "2026-03-01T09:00:00.000Z",
+      "leaseId": "c97c0f33-b55a-4302-a48e-a97ec8dedcdd",
+      "propertyId": "29d285f9-7985-4b94-8cde-88d6a89134f0",
+      "periodStart": "2026-02-01",
+      "periodEnd": "2026-02-28",
+      "dueDate": "2026-02-05",
+      "amountDue": 1270
+    },
+    {
+      "id": "1940cf00-44fd-4ec8-895f-bdefda9712b8",
+      "userId": "u1",
+      "createdAt": "2026-03-01T09:00:00.000Z",
+      "updatedAt": "2026-03-01T09:00:00.000Z",
+      "leaseId": "c97c0f33-b55a-4302-a48e-a97ec8dedcdd",
+      "propertyId": "29d285f9-7985-4b94-8cde-88d6a89134f0",
+      "periodStart": "2026-03-01",
+      "periodEnd": "2026-03-30",
+      "dueDate": "2026-03-05",
+      "amountDue": 1270
+    },
+    {
+      "id": "b2d2bcd7-0d12-4cc5-886c-cd447669dd99",
+      "userId": "u1",
+      "createdAt": "2026-03-01T09:00:00.000Z",
+      "updatedAt": "2026-03-01T09:00:00.000Z",
+      "leaseId": "c97c0f33-b55a-4302-a48e-a97ec8dedcdd",
+      "propertyId": "29d285f9-7985-4b94-8cde-88d6a89134f0",
+      "periodStart": "2026-04-01",
+      "periodEnd": "2026-04-30",
+      "dueDate": "2026-04-05",
+      "amountDue": 1270
+    },
+    {
+      "id": "58e50c7f-d6f7-4287-b8d9-1c5719d279d0",
+      "userId": "u1",
+      "createdAt": "2026-03-01T09:00:00.000Z",
+      "updatedAt": "2026-03-01T09:00:00.000Z",
+      "leaseId": "c97c0f33-b55a-4302-a48e-a97ec8dedcdd",
+      "propertyId": "29d285f9-7985-4b94-8cde-88d6a89134f0",
+      "periodStart": "2026-05-01",
+      "periodEnd": "2026-05-31",
+      "dueDate": "2026-05-05",
+      "amountDue": 1270
+    },
+    {
+      "id": "921b143f-ced5-47be-9b25-87422022d654",
+      "userId": "u1",
+      "createdAt": "2026-03-01T09:00:00.000Z",
+      "updatedAt": "2026-03-01T09:00:00.000Z",
+      "leaseId": "c97c0f33-b55a-4302-a48e-a97ec8dedcdd",
+      "propertyId": "29d285f9-7985-4b94-8cde-88d6a89134f0",
+      "periodStart": "2026-06-01",
+      "periodEnd": "2026-06-30",
+      "dueDate": "2026-06-05",
+      "amountDue": 1270
+    }
+  ],
+  "payments": [
+    {
+      "id": "670830ef-c0d2-4d1b-861e-c698dfc7cb44",
+      "userId": "u1",
+      "createdAt": "2026-03-01T09:00:00.000Z",
+      "updatedAt": "2026-03-01T09:00:00.000Z",
+      "rentDueId": "ef4975e6-3001-41b5-a2a2-ed3944b7aff0",
+      "leaseId": "c97c0f33-b55a-4302-a48e-a97ec8dedcdd",
+      "propertyId": "29d285f9-7985-4b94-8cde-88d6a89134f0",
+      "tenantId": "e0bbefc3-32db-46db-aa9d-38a9d5c93016",
+      "amount": 1270,
+      "date": "2025-12-04",
+      "method": "virement",
+      "reference": "VIR-LOYER-MARS",
+      "note": "",
+      "distribution": {
+        "parts": [
+          { "personId": "656826e7-1a31-421e-8e92-101b73ae6eca", "share": "1/2", "amount": 635 },
+          { "personId": "e5144aac-1591-407e-95e5-208bb5d5e5f5", "share": "1/4", "amount": 317.5 },
+          { "personId": "9dc248b7-7e98-4ce9-a1a1-bfdd31c224e2", "share": "1/4", "amount": 317.5 }
+        ]
+      }
+    },
+    {
+      "id": "6d07bb5f-cd55-48b4-83e8-d25759f68d1e",
+      "userId": "u1",
+      "createdAt": "2026-03-01T09:00:00.000Z",
+      "updatedAt": "2026-03-01T09:00:00.000Z",
+      "rentDueId": "ea41576b-e7f1-4128-a765-e0cbf8c49429",
+      "leaseId": "c97c0f33-b55a-4302-a48e-a97ec8dedcdd",
+      "propertyId": "29d285f9-7985-4b94-8cde-88d6a89134f0",
+      "tenantId": "e0bbefc3-32db-46db-aa9d-38a9d5c93016",
+      "amount": 1270,
+      "date": "2026-01-03",
+      "method": "virement",
+      "reference": "VIR-LOYER-AVRIL",
+      "note": "",
+      "distribution": {
+        "parts": [
+          { "personId": "656826e7-1a31-421e-8e92-101b73ae6eca", "share": "1/2", "amount": 635 },
+          { "personId": "e5144aac-1591-407e-95e5-208bb5d5e5f5", "share": "1/4", "amount": 317.5 },
+          { "personId": "9dc248b7-7e98-4ce9-a1a1-bfdd31c224e2", "share": "1/4", "amount": 317.5 }
+        ]
+      }
+    },
+    {
+      "id": "851ddf4b-2e14-4a6e-b3e5-d3b9dadaddf6",
+      "userId": "u1",
+      "createdAt": "2026-03-01T09:00:00.000Z",
+      "updatedAt": "2026-03-01T09:00:00.000Z",
+      "rentDueId": "2284007f-b086-442d-95c2-3488d7b419c0",
+      "leaseId": "c97c0f33-b55a-4302-a48e-a97ec8dedcdd",
+      "propertyId": "29d285f9-7985-4b94-8cde-88d6a89134f0",
+      "tenantId": "e0bbefc3-32db-46db-aa9d-38a9d5c93016",
+      "amount": 1270,
+      "date": "2026-02-06",
+      "method": "cheque",
+      "reference": "Chèque n° 0004512",
+      "note": "",
+      "distribution": {
+        "parts": [
+          { "personId": "656826e7-1a31-421e-8e92-101b73ae6eca", "share": "1/2", "amount": 635 },
+          { "personId": "e5144aac-1591-407e-95e5-208bb5d5e5f5", "share": "1/4", "amount": 317.5 },
+          { "personId": "9dc248b7-7e98-4ce9-a1a1-bfdd31c224e2", "share": "1/4", "amount": 317.5 }
+        ]
+      }
+    },
+    {
+      "id": "a839864c-5b10-48e2-85d3-4a6cf5588152",
+      "userId": "u1",
+      "createdAt": "2026-03-01T09:00:00.000Z",
+      "updatedAt": "2026-03-01T09:00:00.000Z",
+      "rentDueId": "1940cf00-44fd-4ec8-895f-bdefda9712b8",
+      "leaseId": "c97c0f33-b55a-4302-a48e-a97ec8dedcdd",
+      "propertyId": "29d285f9-7985-4b94-8cde-88d6a89134f0",
+      "tenantId": "e0bbefc3-32db-46db-aa9d-38a9d5c93016",
+      "amount": 800,
+      "date": "2026-03-05",
+      "method": "virement",
+      "reference": "VIR-LOYER-JUIN",
+      "note": "Premier versement",
+      "distribution": {
+        "parts": [
+          { "personId": "656826e7-1a31-421e-8e92-101b73ae6eca", "share": "1/2", "amount": 400 },
+          { "personId": "e5144aac-1591-407e-95e5-208bb5d5e5f5", "share": "1/4", "amount": 200 },
+          { "personId": "9dc248b7-7e98-4ce9-a1a1-bfdd31c224e2", "share": "1/4", "amount": 200 }
+        ]
+      }
+    },
+    {
+      "id": "c1606e25-15c3-4ab2-8484-1ee5b9d6ae6c",
+      "userId": "u1",
+      "createdAt": "2026-03-01T09:00:00.000Z",
+      "updatedAt": "2026-03-01T09:00:00.000Z",
+      "rentDueId": "1940cf00-44fd-4ec8-895f-bdefda9712b8",
+      "leaseId": "c97c0f33-b55a-4302-a48e-a97ec8dedcdd",
+      "propertyId": "29d285f9-7985-4b94-8cde-88d6a89134f0",
+      "tenantId": "e0bbefc3-32db-46db-aa9d-38a9d5c93016",
+      "amount": 470,
+      "date": "2026-03-19",
+      "method": "cash",
+      "reference": "",
+      "note": "Solde remis en main propre",
+      "distribution": {
+        "parts": [
+          { "personId": "656826e7-1a31-421e-8e92-101b73ae6eca", "share": "1/2", "amount": 235 },
+          { "personId": "e5144aac-1591-407e-95e5-208bb5d5e5f5", "share": "1/4", "amount": 117.5 },
+          { "personId": "9dc248b7-7e98-4ce9-a1a1-bfdd31c224e2", "share": "1/4", "amount": 117.5 }
+        ]
+      }
+    },
+    {
+      "id": "deb09cf6-b2a7-4bf8-8be2-16505494657a",
+      "userId": "u1",
+      "createdAt": "2026-03-01T09:00:00.000Z",
+      "updatedAt": "2026-03-01T09:00:00.000Z",
+      "rentDueId": "b2d2bcd7-0d12-4cc5-886c-cd447669dd99",
+      "leaseId": "c97c0f33-b55a-4302-a48e-a97ec8dedcdd",
+      "propertyId": "29d285f9-7985-4b94-8cde-88d6a89134f0",
+      "tenantId": "e0bbefc3-32db-46db-aa9d-38a9d5c93016",
+      "amount": 1270,
+      "date": "2026-04-04",
+      "method": "virement",
+      "reference": "VIR-LOYER-JUILLET",
+      "note": "",
+      "distribution": {
+        "parts": [
+          { "personId": "656826e7-1a31-421e-8e92-101b73ae6eca", "share": "1/2", "amount": 635 },
+          { "personId": "e5144aac-1591-407e-95e5-208bb5d5e5f5", "share": "1/4", "amount": 317.5 },
+          { "personId": "9dc248b7-7e98-4ce9-a1a1-bfdd31c224e2", "share": "1/4", "amount": 317.5 }
+        ]
+      }
+    },
+    {
+      "id": "db25454e-d069-4101-9f4d-fe6a47e88a07",
+      "userId": "u1",
+      "createdAt": "2026-03-01T09:00:00.000Z",
+      "updatedAt": "2026-03-01T09:00:00.000Z",
+      "rentDueId": "58e50c7f-d6f7-4287-b8d9-1c5719d279d0",
+      "leaseId": "c97c0f33-b55a-4302-a48e-a97ec8dedcdd",
+      "propertyId": "29d285f9-7985-4b94-8cde-88d6a89134f0",
+      "tenantId": "e0bbefc3-32db-46db-aa9d-38a9d5c93016",
+      "amount": 700,
+      "date": "2026-05-08",
+      "method": "virement",
+      "reference": "VIR-LOYER-AOUT",
+      "note": "Paiement partiel, solde promis",
+      "distribution": {
+        "parts": [
+          { "personId": "656826e7-1a31-421e-8e92-101b73ae6eca", "share": "1/2", "amount": 350 },
+          { "personId": "e5144aac-1591-407e-95e5-208bb5d5e5f5", "share": "1/4", "amount": 175 },
+          { "personId": "9dc248b7-7e98-4ce9-a1a1-bfdd31c224e2", "share": "1/4", "amount": 175 }
+        ]
+      }
+    },
+    {
+      "id": "7d4eff71-cf6e-4c4e-bcfa-a451462fb4bd",
+      "userId": "u1",
+      "createdAt": "2026-03-01T09:00:00.000Z",
+      "updatedAt": "2026-03-01T09:00:00.000Z",
+      "rentDueId": "921b143f-ced5-47be-9b25-87422022d654",
+      "leaseId": "c97c0f33-b55a-4302-a48e-a97ec8dedcdd",
+      "propertyId": "29d285f9-7985-4b94-8cde-88d6a89134f0",
+      "tenantId": "e0bbefc3-32db-46db-aa9d-38a9d5c93016",
+      "amount": 1270,
+      "date": "2026-06-04",
+      "method": "virement",
+      "reference": "VIR-LOYER-SEPTEMBRE",
+      "note": "",
+      "distribution": {
+        "parts": [
+          { "personId": "656826e7-1a31-421e-8e92-101b73ae6eca", "share": "1/2", "amount": 635 },
+          { "personId": "e5144aac-1591-407e-95e5-208bb5d5e5f5", "share": "1/4", "amount": 317.5 },
+          { "personId": "9dc248b7-7e98-4ce9-a1a1-bfdd31c224e2", "share": "1/4", "amount": 317.5 }
+        ]
+      }
+    }
+  ],
+  "utilityBills": [
+    {
+      "id": "0a435423-6cd3-473e-9b5b-1c9a6371f4b5",
+      "userId": "u1",
+      "createdAt": "2026-03-01T09:00:00.000Z",
+      "updatedAt": "2026-03-01T09:00:00.000Z",
+      "propertyId": "29d285f9-7985-4b94-8cde-88d6a89134f0",
+      "leaseId": "c97c0f33-b55a-4302-a48e-a97ec8dedcdd",
+      "category": "energy",
+      "provider": "EDF",
+      "invoiceNumber": "EDF-2026-118",
+      "periodStart": "2025-12-01",
+      "periodEnd": "2026-01-30",
+      "issueDate": "2026-02-10",
+      "dueDate": "2026-02-25",
+      "amount": 142.36,
+      "status": "payée",
+      "paidDate": "2026-02-20",
+      "paidBy": "locataire",
+      "note": ""
+    },
+    {
+      "id": "3d8ddfd5-6ac8-47b0-a067-73a35fe95119",
+      "userId": "u1",
+      "createdAt": "2026-03-01T09:00:00.000Z",
+      "updatedAt": "2026-03-01T09:00:00.000Z",
+      "propertyId": "29d285f9-7985-4b94-8cde-88d6a89134f0",
+      "leaseId": "c97c0f33-b55a-4302-a48e-a97ec8dedcdd",
+      "category": "water",
+      "provider": "Eau de Paris",
+      "invoiceNumber": "EDP-55120",
+      "periodStart": "2025-10-01",
+      "periodEnd": "2026-03-30",
+      "issueDate": "2026-04-08",
+      "dueDate": "2026-05-08",
+      "amount": 96.8,
+      "status": "payée",
+      "paidDate": "2026-04-30",
+      "paidBy": "propriétaire",
+      "note": "Eau froide, refacturée dans les charges.",
+      "distribution": {
+        "parts": [
+          { "personId": "656826e7-1a31-421e-8e92-101b73ae6eca", "share": "1/3", "amount": 32.27 },
+          { "personId": "e5144aac-1591-407e-95e5-208bb5d5e5f5", "share": "1/3", "amount": 32.27 },
+          { "personId": "9dc248b7-7e98-4ce9-a1a1-bfdd31c224e2", "share": "1/3", "amount": 32.26 }
+        ]
+      }
+    },
+    {
+      "id": "0f638714-2063-445b-8d96-110ebdf73c56",
+      "userId": "u1",
+      "createdAt": "2026-03-01T09:00:00.000Z",
+      "updatedAt": "2026-03-01T09:00:00.000Z",
+      "propertyId": "2bc04a4c-998c-484a-829c-90054c449233",
+      "category": "energy",
+      "provider": "Engie",
+      "invoiceNumber": "ENG-778120",
+      "periodStart": "2026-04-01",
+      "periodEnd": "2026-05-31",
+      "issueDate": "2026-06-05",
+      "dueDate": "2026-06-19",
+      "amount": 58.12,
+      "status": "à payer",
+      "paidDate": "",
+      "paidBy": "propriétaire",
+      "note": "Logement vacant : abonnement à la charge du propriétaire."
+    },
+    {
+      "id": "157513c7-460d-46e0-bdc7-7660e8c5edfc",
+      "userId": "u1",
+      "createdAt": "2026-03-01T09:00:00.000Z",
+      "updatedAt": "2026-03-01T09:00:00.000Z",
+      "propertyId": "2bc04a4c-998c-484a-829c-90054c449233",
+      "category": "water",
+      "provider": "Eau du Grand Lyon",
+      "invoiceNumber": "EGL-20931",
+      "periodStart": "2026-01-01",
+      "periodEnd": "2026-03-30",
+      "issueDate": "2026-04-15",
+      "dueDate": "2026-05-15",
+      "amount": 31.4,
+      "status": "payée",
+      "paidDate": "2026-05-10",
+      "paidBy": "propriétaire",
+      "note": "",
+      "distribution": null
+    }
+  ],
+  "meterReadings": [
+    {
+      "id": "5d6913dd-7c54-4650-b600-b583bd564dee",
+      "userId": "u1",
+      "createdAt": "2026-03-01T09:00:00.000Z",
+      "updatedAt": "2026-03-01T09:00:00.000Z",
+      "leaseId": "c97c0f33-b55a-4302-a48e-a97ec8dedcdd",
+      "propertyId": "29d285f9-7985-4b94-8cde-88d6a89134f0",
+      "type": "electricity",
+      "date": "2025-12-01",
+      "index": 18452,
+      "unit": "kWh",
+      "context": "entrée",
+      "note": ""
+    },
+    {
+      "id": "f292256f-a78c-4c00-a7b3-d17b5f5641cc",
+      "userId": "u1",
+      "createdAt": "2026-03-01T09:00:00.000Z",
+      "updatedAt": "2026-03-01T09:00:00.000Z",
+      "leaseId": "c97c0f33-b55a-4302-a48e-a97ec8dedcdd",
+      "propertyId": "29d285f9-7985-4b94-8cde-88d6a89134f0",
+      "type": "gas",
+      "date": "2025-12-01",
+      "index": 7310,
+      "unit": "kWh",
+      "context": "entrée",
+      "note": ""
+    },
+    {
+      "id": "ee31cd0f-3421-4162-9c64-e35c05c75d5f",
+      "userId": "u1",
+      "createdAt": "2026-03-01T09:00:00.000Z",
+      "updatedAt": "2026-03-01T09:00:00.000Z",
+      "leaseId": "c97c0f33-b55a-4302-a48e-a97ec8dedcdd",
+      "propertyId": "29d285f9-7985-4b94-8cde-88d6a89134f0",
+      "type": "water",
+      "date": "2025-12-01",
+      "index": 312.4,
+      "unit": "m³",
+      "context": "entrée",
+      "note": ""
+    },
+    {
+      "id": "b84df695-4cc9-48f8-8629-463f7bc33a22",
+      "userId": "u1",
+      "createdAt": "2026-03-01T09:00:00.000Z",
+      "updatedAt": "2026-03-01T09:00:00.000Z",
+      "leaseId": "c97c0f33-b55a-4302-a48e-a97ec8dedcdd",
+      "propertyId": "29d285f9-7985-4b94-8cde-88d6a89134f0",
+      "type": "electricity",
+      "date": "2026-03-30",
+      "index": 19380,
+      "unit": "kWh",
+      "context": "périodique",
+      "note": "Relevé trimestriel"
+    },
+    {
+      "id": "f1888809-842a-42ec-b5d6-b9807e344b2d",
+      "userId": "u1",
+      "createdAt": "2026-03-01T09:00:00.000Z",
+      "updatedAt": "2026-03-01T09:00:00.000Z",
+      "leaseId": "c97c0f33-b55a-4302-a48e-a97ec8dedcdd",
+      "propertyId": "29d285f9-7985-4b94-8cde-88d6a89134f0",
+      "type": "gas",
+      "date": "2026-03-30",
+      "index": 8105,
+      "unit": "kWh",
+      "context": "périodique",
+      "note": ""
+    },
+    {
+      "id": "8e1ce8dc-a406-4f69-ac53-bd2de8082383",
+      "userId": "u1",
+      "createdAt": "2026-03-01T09:00:00.000Z",
+      "updatedAt": "2026-03-01T09:00:00.000Z",
+      "leaseId": "c97c0f33-b55a-4302-a48e-a97ec8dedcdd",
+      "propertyId": "29d285f9-7985-4b94-8cde-88d6a89134f0",
+      "type": "water",
+      "date": "2026-03-30",
+      "index": 331.9,
+      "unit": "m³",
+      "context": "périodique",
+      "note": ""
+    }
+  ]
+}

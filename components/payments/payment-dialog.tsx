@@ -126,7 +126,7 @@ export function PaymentDialog({
 
   const tenantOptions = (lease?.tenantIds ?? []).map((id) => ({
     value: id,
-    label: tenantName(data.tenants.find((tenant) => tenant.id === id)),
+    label: tenantName(data.persons.find((person) => person.id === id)),
   }))
 
   return (

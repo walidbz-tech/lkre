@@ -14,7 +14,7 @@ import {
   type UserData,
 } from "@/lib/schemas"
 
-import { migrateFamilies } from "./migrate"
+import { migrateLegacyData } from "./migrate"
 import { DataError, type BatchOp, type BatchResult } from "./types"
 
 /**
@@ -31,7 +31,7 @@ export function newId(): string {
 export function normalizeDatabase(raw: unknown): Database {
   const db = emptyDatabase()
   if (!raw || typeof raw !== "object") return db
-  const source = migrateFamilies(raw as Record<string, unknown>)
+  const source = migrateLegacyData(raw as Record<string, unknown>)
   if (Array.isArray(source.users)) {
     db.users = source.users.filter((user) => userSchema.safeParse(user).success) as Database["users"]
   }
@@ -155,17 +155,17 @@ export function replaceUserData(
   return db
 }
 
-/** Valide un fichier exporté, au format actuel ou avec familles (converties en personnes). */
+/** Valide un fichier exporté, au format actuel ou d'une version précédente. */
 export function safeParseUserData(raw: unknown) {
   return userDataSchema.safeParse(
-    raw && typeof raw === "object" ? migrateFamilies(raw as Record<string, unknown>) : raw
+    raw && typeof raw === "object" ? migrateLegacyData(raw as Record<string, unknown>) : raw
   )
 }
 
 /** Force le propriétaire et complète les horodatages des éléments importés. */
 function withOwner(raw: unknown, userId: string, now: string): unknown {
   if (!raw || typeof raw !== "object") return raw
-  const source = migrateFamilies(raw as Record<string, unknown>)
+  const source = migrateLegacyData(raw as Record<string, unknown>)
   const out: Record<string, unknown> = {}
   for (const collection of COLLECTIONS) {
     const items = source[collection]

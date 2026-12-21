@@ -1,14 +1,13 @@
 # LKRE — Gestion locative
 
-Application web de gestion de biens locatifs pour propriétaires particuliers : biens, bénéficiaires, locataires, contrats, échéances de loyer, paiements (y compris par tranches), quittances imprimables, factures d'énergie et d'eau, relevés de compteurs et tableau de bord.
+Application web de gestion de biens locatifs pour propriétaires particuliers : biens, personnes (locataires et bénéficiaires), contrats, échéances de loyer, paiements (y compris par tranches), quittances imprimables, factures d'énergie et d'eau, relevés de compteurs et tableau de bord.
 
 **Démo en ligne :** https://walidbz-tech.github.io/lkre/ (mode démo, données stockées dans votre navigateur)
 
 ## Fonctionnalités
 
 - **Biens** : liste filtrable (type, statut loué/vacant), fiche détaillée (locataire actuel, historique des contrats, paiements, factures, relevés). Suppression bloquée si un contrat actif est lié.
-- **Personnes** : identifiées par leur pièce d'identité et choisies comme bénéficiaires sur chaque bien, avec une part en pourcentage ou en fraction. Loyers répartis selon les parts, charges non payées par le locataire partagées à égalité, cumul net par personne, par bien et par période.
-- **Locataires** : fiche avec contrats, historique des paiements et solde dû.
+- **Personnes** : une seule fiche par personne, identifiée par sa pièce d'identité, qu'elle soit locataire, bénéficiaire d'un bien ou les deux. Côté locataire : contrats, paiements et solde dû. Côté bénéficiaire : part en pourcentage ou en fraction, loyers répartis selon les parts, charges non payées par le locataire partagées à égalité, cumul net par bien et par période. Fusion de deux fiches en double.
 - **Contrats** : formulaire en sections (bien, locataires, dates, conditions financières, fréquence et jour d'échéance, contrat en PDF/image, relevés d'entrée). Chevauchement de contrats interdit sur un même bien. Révision du loyer, fin de contrat avec relevés de sortie, régénération de l'échéancier.
 - **Loyers** : échéances générées automatiquement (mensuel, trimestriel, semestriel, annuel ; jour 31 → dernier jour du mois), paiements multiples par échéance, statuts payé / partiel / impayé / en retard, report d'un excédent sur les échéances suivantes, quittance ou reçu imprimable.
 - **Factures** : énergie (électricité + gaz sur une seule facture) et eau, justificatif joint, rappels des factures en retard ou à payer sous 7 jours.
@@ -95,7 +94,7 @@ Configuration du dépôt : **Settings → Pages → Build and deployment → Sou
 ```
 app/
   (auth)/connexion, inscription     Pages publiques
-  (app)/…                           Pages privées (tableau de bord, biens, locataires,
+  (app)/…                           Pages privées (tableau de bord, biens, personnes,
                                     contrats, loyers, factures, relevés, paramètres)
   quittance/                        Quittance imprimable
   api/                              Routes API (mode file uniquement)
